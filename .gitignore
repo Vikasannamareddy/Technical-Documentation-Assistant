@@ -1,44 +1,31 @@
-# Python
+# Environment variables
+.env
+.env.*
+
+!.env.example
+
+# Python cache
 __pycache__/
 *.py[cod]
-*.pyo
+*$py.class
 
 # Virtual environment
 .venv/
-
-# Environment variables
-.env
-
-# Jupyter
-.ipynb_checkpoints/
-
-# VS Code
-.vscode/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log
-logs/
-
-# RAG data
-data/raw/
-data/processed/
-data/vectorstore/
-
-# Model/cache files
-*.pkl
-*.joblib
-.cache/
+venv/
 
 # Testing
 .pytest_cache/
 .coverage
 htmlcov/
 
-# Build
-build/
-dist/
-*.egg-info/
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
