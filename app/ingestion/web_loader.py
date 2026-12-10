@@ -61,10 +61,7 @@ class WebLoader:
                 or soup.body
                 or soup
             )
-            text = main_content.get_text(
-                separator=" \n",
-                strip=True
-            )
+            text = self._extract_text(main_content)
             if not text:
                 raise WebLoaderError(
                     f"No readable text found at {url}"
@@ -101,3 +98,42 @@ class WebLoader:
             except WebLoaderError as exc:
                 logger.error("Skipping URL: %s", exc)
         return documents
+
+    @staticmethod
+    @staticmethod
+    def _extract_text(element) -> str:
+        import re
+        from bs4 import NavigableString, Tag
+        block_tags = {
+            "h1", "h2", "h3", "h4", "h5", "h6",
+            "p", "li", "blockquote", "tr",
+            "div", "section", "article", "ul",
+            "ol", "table", "dl", "dt", "dd"
+        }
+        parts = []
+        def walk(node):
+            if isinstance(node, NavigableString):
+                text = re.sub(r"\s+", " ", str(node))
+                if text:
+                    parts.append(text)
+                return
+            if not isinstance(node, Tag):
+                return
+            if node.name == "pre":
+                parts.append("\n\n")
+                parts.append(node.get_text())
+                parts.append("\n\n")
+                return
+            if node.name == "br":
+                parts.append("\n")
+                return
+            if node.name in block_tags:
+                parts.append("\n\n")
+            for child in node.children:
+                walk(child)
+            if node.name in {"td", "th"}:
+                parts.append(" ")
+            if node.name in block_tags:
+                parts.append("\n\n")
+        walk(element)
+        return "".join(parts)
