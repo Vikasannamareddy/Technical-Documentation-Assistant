@@ -1,4 +1,3 @@
-
 from functools import lru_cache
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -7,20 +6,44 @@ class Settings(BaseSettings):
     APP_NAME: str = "Technical Documentation Assistant"
     APP_ENV: str = "development"
     DEBUG: bool = True
-    # OpenAI settings
-    OPENAI_API_KEY: SecretStr
-    OPENAI_CHAT_MODEL: str = "gpt-4o-mini"
-    OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
+
+    # Groq LLM settings
+    GROQ_API_KEY: SecretStr
+    GROQ_CHAT_MODEL: str = "openai/gpt-oss-20b"
+
+    GROQ_TIMEOUT: float = Field(default=30.0, gt=0)
+    GROQ_MAX_RETRIES: int = Field(default=3, ge=0)
+
+    # Local embedding settings
+    EMBEDDING_MODEL: str = (
+        "sentence-transformers/all-MiniLM-L6-v2"
+    )
+    EMBEDDING_DIMENSIONS: int = Field(
+        default=384,
+        gt=0
+    )
+    EMBEDDING_BATCH_SIZE: int = Field(
+        default=8,
+        gt=0
+    )
+    EMBEDDING_DEVICE: str = "cpu"
+
     # Qdrant settings
     QDRANT_URL: str = "http://localhost:6333"
     QDRANT_API_KEY: SecretStr | None = None
-    QDRANT_COLLECTION_NAME: str = "technical_documentation"
+
+    QDRANT_COLLECTION_NAME: str = (
+        "technical_documentation"
+    )
+
     # Chunking settings
     CHUNK_SIZE: int = Field(default=1000, gt=0)
-    CHUNK_OVERLAP: int = Field(default=150, ge=0)
+    CHUNK_OVERLAP: int = Field(default=150,ge=0)
+    CHUNK_SIZE_TOKENS: int = Field(default=240, gt=0)
+    CHUNK_OVERLAP_TOKENS: int = Field(default=40, ge=0)
+
     # Retrieval settings
     RETRIEVAL_TOP_K: int = Field(default=5, gt=0)
-    # Environment configuration
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -31,10 +54,15 @@ class Settings(BaseSettings):
     def validate_chunk_settings(self):
         if self.CHUNK_OVERLAP >= self.CHUNK_SIZE:
             raise ValueError(
-                "CHUNK_OVERLAP must be smaller than CHUNK_SIZE"
+                "CHUNK_OVERLAP must be smaller "
+                "than CHUNK_SIZE"
+            )
+        if self.CHUNK_OVERLAP_TOKENS >= self.CHUNK_SIZE_TOKENS:
+            raise ValueError(
+                "CHUNK_OVERLAP_TOKENS must be smaller "
+                "than CHUNK_SIZE_TOKENS"
             )
         return self
-
 
 @lru_cache
 def get_settings() -> Settings:
