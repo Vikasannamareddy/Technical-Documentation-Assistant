@@ -1,3 +1,4 @@
+from typing import Literal
 from functools import lru_cache
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,12 +29,20 @@ class Settings(BaseSettings):
     )
     EMBEDDING_DEVICE: str = "cpu"
 
-    # Qdrant settings
+   
+    # Qdrant configuration
+    QDRANT_MODE: Literal["local", "server"] = "local"
+    QDRANT_PATH: str = "data/qdrant"
     QDRANT_URL: str = "http://localhost:6333"
     QDRANT_API_KEY: SecretStr | None = None
-
-    QDRANT_COLLECTION_NAME: str = (
-        "technical_documentation"
+    QDRANT_COLLECTION_NAME: str = "technical_documentation"
+    QDRANT_TIMEOUT: float = Field(
+        default=30.0,
+        gt=0
+    )
+    QDRANT_BATCH_SIZE: int = Field(
+        default=64,
+        gt=0
     )
 
     # Chunking settings

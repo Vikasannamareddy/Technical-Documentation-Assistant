@@ -29,3 +29,12 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Qdrant local database storage
+data/qdrant/
+
+# Testing and coverage artifacts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
