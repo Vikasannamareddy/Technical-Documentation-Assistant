@@ -38,3 +38,5 @@ data/qdrant/
 .coverage
 .coverage.*
 htmlcov/
+
+data/processed/reports/
