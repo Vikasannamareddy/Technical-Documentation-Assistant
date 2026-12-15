@@ -1,0 +1,225 @@
+{
+    "schema_version": 1,
+    "collection_name": "technical_documentation_v2",
+    "collection_fingerprint": "20ef5a11e626372640ef46ecfe93aff6788435f1a4cf3de1129ce26ebf659364",
+    "updated_at": "2026-12-15T18:57:39.525548+00:00",
+    "queries": [
+        {
+            "query_id": "PY01",
+            "query": "How do you define a function in Python?",
+            "answerable": true,
+            "judgments": [
+                {
+                    "query_id": "PY01",
+                    "chunk_id": "ad666997-3056-586e-960b-e319fb409938",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/controlflow.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY01",
+                    "chunk_id": "0b84e719-1fc0-55ba-81a6-bb7ddddfe6d0",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/controlflow.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY01",
+                    "chunk_id": "6dbe530b-7957-5474-9ce0-3c9796da6496",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY01",
+                    "chunk_id": "b2794efa-4f2e-532b-a66a-27b4cda77deb",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/controlflow.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY01",
+                    "chunk_id": "225b4cf7-1523-59cb-8019-9dc9f04a910e",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/tutorial/controlflow.html",
+                    "notes": ""
+                }
+            ]
+        },
+        {
+            "query_id": "PY02",
+            "query": "How does a Python for loop work?",
+            "answerable": true,
+            "judgments": [
+                {
+                    "query_id": "PY02",
+                    "chunk_id": "2742ace2-33a6-5e25-bc99-25ad6c1c64d0",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/controlflow.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY02",
+                    "chunk_id": "67eeac6b-d37e-51ec-be19-9316b3560298",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY02",
+                    "chunk_id": "6b05d0c8-e1cd-546e-8535-b9aef0410490",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/controlflow.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY02",
+                    "chunk_id": "a8c6f03d-95b4-5b7c-9d75-c4d2b13b0b2e",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/tutorial/introduction.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY02",
+                    "chunk_id": "d2806eb1-20d5-5451-b53c-3e68c5df8349",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/introduction.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY02",
+                    "chunk_id": "b213a212-8b28-5063-875b-cf5de28a38ce",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/controlflow.html",
+                    "notes": ""
+                }
+            ]
+        },
+        {
+            "query_id": "PY03",
+            "query": "How do you create a list comprehension in Python?",
+            "answerable": true,
+            "judgments": [
+                {
+                    "query_id": "PY03",
+                    "chunk_id": "43756adf-d986-5781-a1c6-2ce1787041bb",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY03",
+                    "chunk_id": "b22d998d-6876-5fb6-93dd-4af453a64362",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY03",
+                    "chunk_id": "a75d6477-0b3c-5977-8828-3971295417cd",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY03",
+                    "chunk_id": "658ed20a-881b-569c-b31b-79617c98e564",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY03",
+                    "chunk_id": "f046579b-4f0b-5cd5-ae4e-62fcd7a71707",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                }
+            ]
+        },
+        {
+            "query_id": "PY04",
+            "query": "How do Python dictionaries store key value pairs?",
+            "answerable": true,
+            "judgments": [
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "25f4c2b9-d799-5ca9-ba8c-53addddc2ba6",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/library/collections.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "4731bf9d-a566-590e-ac0e-caa8f7898fd8",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "658ed20a-881b-569c-b31b-79617c98e564",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "028f4906-a8bf-505e-b980-40ea8b6010d8",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/library/collections.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "bd88523d-ce83-5b4d-abd3-2cbecb1c96f3",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                }
+            ]
+        },
+        {
+            "query_id": "PY05",
+            "query": "How do you handle exceptions using try and except in Python?",
+            "answerable": true,
+            "judgments": [
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "0f659b01-d549-54d8-8fd1-18fb90517974",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "1aa7bfcb-607a-5d94-b65e-0079f47ac112",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "f5ce7b0f-1f7f-50fc-8024-34ce2e2bac90",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "e3b55298-9299-5ad7-9d74-0ffef8b6073d",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "c09acb28-187e-5a97-8ded-55f96e5894f8",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                }
+            ]
+        }
+    ]
+}

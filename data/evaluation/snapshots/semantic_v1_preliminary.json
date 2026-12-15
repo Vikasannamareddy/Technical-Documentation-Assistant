@@ -1,0 +1,429 @@
+{
+    "schema_version": 1,
+    "created_at": "2026-12-15T18:58:47.014108+00:00",
+    "snapshot_status": "preliminary",
+    "collection_name": "technical_documentation_v2",
+    "collection_fingerprint": "20ef5a11e626372640ef46ecfe93aff6788435f1a4cf3de1129ce26ebf659364",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "candidate_file_sha256": "0c7d8a87fced90aec6195bbb856e12fdf545cde6b057fa12c07243cd5fd2b809",
+    "ground_truth_file_sha256": "4f2b2cac6211b7e566a6b118efb72a90acf54e99444951062ece8f3aef5479bf",
+    "semantic_top_k": 5,
+    "topic_top_k": 3,
+    "total_queries": 25,
+    "total_candidates": 127,
+    "total_annotated": 26,
+    "annotation_progress": 0.2047244094488189,
+    "complete_queries": 5,
+    "eligible_answerable_queries": 5,
+    "binary_relevance_threshold": 2,
+    "queries": [
+        {
+            "query_id": "PY01",
+            "query": "How do you define a function in Python?",
+            "answerable": true,
+            "candidate_ids": [
+                "0b84e719-1fc0-55ba-81a6-bb7ddddfe6d0",
+                "225b4cf7-1523-59cb-8019-9dc9f04a910e",
+                "6dbe530b-7957-5474-9ce0-3c9796da6496",
+                "ad666997-3056-586e-960b-e319fb409938",
+                "b2794efa-4f2e-532b-a66a-27b4cda77deb"
+            ],
+            "relevance_map": {
+                "ad666997-3056-586e-960b-e319fb409938": 2,
+                "0b84e719-1fc0-55ba-81a6-bb7ddddfe6d0": 3,
+                "6dbe530b-7957-5474-9ce0-3c9796da6496": 0,
+                "b2794efa-4f2e-532b-a66a-27b4cda77deb": 1,
+                "225b4cf7-1523-59cb-8019-9dc9f04a910e": 0
+            },
+            "annotation_complete": true,
+            "known_relevant_count": 2
+        },
+        {
+            "query_id": "PY02",
+            "query": "How does a Python for loop work?",
+            "answerable": true,
+            "candidate_ids": [
+                "2742ace2-33a6-5e25-bc99-25ad6c1c64d0",
+                "67eeac6b-d37e-51ec-be19-9316b3560298",
+                "6b05d0c8-e1cd-546e-8535-b9aef0410490",
+                "a8c6f03d-95b4-5b7c-9d75-c4d2b13b0b2e",
+                "b213a212-8b28-5063-875b-cf5de28a38ce",
+                "d2806eb1-20d5-5451-b53c-3e68c5df8349"
+            ],
+            "relevance_map": {
+                "2742ace2-33a6-5e25-bc99-25ad6c1c64d0": 3,
+                "67eeac6b-d37e-51ec-be19-9316b3560298": 3,
+                "6b05d0c8-e1cd-546e-8535-b9aef0410490": 2,
+                "a8c6f03d-95b4-5b7c-9d75-c4d2b13b0b2e": 0,
+                "d2806eb1-20d5-5451-b53c-3e68c5df8349": 1,
+                "b213a212-8b28-5063-875b-cf5de28a38ce": 1
+            },
+            "annotation_complete": true,
+            "known_relevant_count": 3
+        },
+        {
+            "query_id": "PY03",
+            "query": "How do you create a list comprehension in Python?",
+            "answerable": true,
+            "candidate_ids": [
+                "43756adf-d986-5781-a1c6-2ce1787041bb",
+                "658ed20a-881b-569c-b31b-79617c98e564",
+                "a75d6477-0b3c-5977-8828-3971295417cd",
+                "b22d998d-6876-5fb6-93dd-4af453a64362",
+                "f046579b-4f0b-5cd5-ae4e-62fcd7a71707"
+            ],
+            "relevance_map": {
+                "43756adf-d986-5781-a1c6-2ce1787041bb": 3,
+                "b22d998d-6876-5fb6-93dd-4af453a64362": 2,
+                "a75d6477-0b3c-5977-8828-3971295417cd": 3,
+                "658ed20a-881b-569c-b31b-79617c98e564": 1,
+                "f046579b-4f0b-5cd5-ae4e-62fcd7a71707": 3
+            },
+            "annotation_complete": true,
+            "known_relevant_count": 4
+        },
+        {
+            "query_id": "PY04",
+            "query": "How do Python dictionaries store key value pairs?",
+            "answerable": true,
+            "candidate_ids": [
+                "028f4906-a8bf-505e-b980-40ea8b6010d8",
+                "25f4c2b9-d799-5ca9-ba8c-53addddc2ba6",
+                "4731bf9d-a566-590e-ac0e-caa8f7898fd8",
+                "658ed20a-881b-569c-b31b-79617c98e564",
+                "bd88523d-ce83-5b4d-abd3-2cbecb1c96f3"
+            ],
+            "relevance_map": {
+                "25f4c2b9-d799-5ca9-ba8c-53addddc2ba6": 2,
+                "4731bf9d-a566-590e-ac0e-caa8f7898fd8": 3,
+                "658ed20a-881b-569c-b31b-79617c98e564": 1,
+                "028f4906-a8bf-505e-b980-40ea8b6010d8": 3,
+                "bd88523d-ce83-5b4d-abd3-2cbecb1c96f3": 0
+            },
+            "annotation_complete": true,
+            "known_relevant_count": 3
+        },
+        {
+            "query_id": "PY05",
+            "query": "How do you handle exceptions using try and except in Python?",
+            "answerable": true,
+            "candidate_ids": [
+                "0f659b01-d549-54d8-8fd1-18fb90517974",
+                "1aa7bfcb-607a-5d94-b65e-0079f47ac112",
+                "c09acb28-187e-5a97-8ded-55f96e5894f8",
+                "e3b55298-9299-5ad7-9d74-0ffef8b6073d",
+                "f5ce7b0f-1f7f-50fc-8024-34ce2e2bac90"
+            ],
+            "relevance_map": {
+                "0f659b01-d549-54d8-8fd1-18fb90517974": 2,
+                "1aa7bfcb-607a-5d94-b65e-0079f47ac112": 1,
+                "f5ce7b0f-1f7f-50fc-8024-34ce2e2bac90": 3,
+                "e3b55298-9299-5ad7-9d74-0ffef8b6073d": 0,
+                "c09acb28-187e-5a97-8ded-55f96e5894f8": 2
+            },
+            "annotation_complete": true,
+            "known_relevant_count": 3
+        },
+        {
+            "query_id": "PY06",
+            "query": "How does inheritance work in Python classes?",
+            "answerable": true,
+            "candidate_ids": [
+                "0a59abe5-fbdf-5a25-be8a-1b3b4cf460c3",
+                "1f0e352b-6973-52fd-931d-fb2680c98750",
+                "2badf77a-d3e1-59c8-9a2e-2fa3832eae10",
+                "46ed4662-617a-5172-b5c9-b29dd573fab2",
+                "d7d4744d-5edb-5af9-a6c1-2fbe08bf9144"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "PY07",
+            "query": "How do you initialize an object using __init__ in Python?",
+            "answerable": true,
+            "candidate_ids": [
+                "0a59abe5-fbdf-5a25-be8a-1b3b4cf460c3",
+                "2badf77a-d3e1-59c8-9a2e-2fa3832eae10",
+                "638c1a99-175c-5f58-bc70-bfd0483b049c",
+                "90c3f212-a69e-5c9f-9e82-1cac84264810",
+                "fbab139a-7f1d-58ee-8f8d-8ea7d181e2bf"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "PY08",
+            "query": "How do you create and activate a Python virtual environment?",
+            "answerable": true,
+            "candidate_ids": [
+                "00c53bfe-b748-5904-a6f9-73b8df01b1e9",
+                "123333e1-f61e-5b8b-83ef-0c1cfcd51f9d",
+                "8a9c1538-6e67-5b3f-8764-b139052eb81f",
+                "9d6802c6-2a55-57bb-9abf-b9ad1acb5fe5",
+                "dada905f-07b5-5df9-a77e-7499cfa2f802"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "PY09",
+            "query": "How does defaultdict work in Python collections?",
+            "answerable": true,
+            "candidate_ids": [
+                "25f4c2b9-d799-5ca9-ba8c-53addddc2ba6",
+                "36b06c7a-b5fa-5d26-b1fe-301380eb09d5",
+                "4731bf9d-a566-590e-ac0e-caa8f7898fd8",
+                "90c3f212-a69e-5c9f-9e82-1cac84264810",
+                "b207c776-a529-5c8b-86f7-d61a2fdb419e"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "PY10",
+            "query": "How do you configure logging levels in Python?",
+            "answerable": true,
+            "candidate_ids": [
+                "13eb0b47-92fc-5dcf-9299-9f72db4a1627",
+                "2450a82c-d6ef-57d0-bb67-7030ba6c85fc",
+                "3c622578-1ee6-5a44-86ce-fc24842e235a",
+                "421e21b1-2d3f-579c-83fe-60fcc2acf8b4",
+                "a9e7a90a-c664-501f-bd22-05e21a5205ed"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA01",
+            "query": "How do you create your first FastAPI endpoint?",
+            "answerable": true,
+            "candidate_ids": [
+                "1f614f8b-86c4-5d1a-a5c3-dd5b966dd1d2",
+                "569dc5fe-0c03-569c-9c7e-96d0559ef7de",
+                "5e0bcd1e-5a4b-550e-a71c-0b0eaf646c68",
+                "98a9e99c-601d-5da2-aedb-02a1a397f269",
+                "9aef91fc-9bf7-502f-b3be-07f045b6b92c"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA02",
+            "query": "How do path parameters work in FastAPI?",
+            "answerable": true,
+            "candidate_ids": [
+                "01f8c4fc-681a-52aa-b3e1-2e80f0b9767e",
+                "51cd125e-ca39-503c-bbb2-50d4918532eb",
+                "76d3b60e-422f-5a2b-918b-fd15e22d966b",
+                "9c9eb245-ce7d-5d5a-ae57-347a0ca71664",
+                "d89fa2a4-c8db-5b6d-922b-c4475220bec3"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA03",
+            "query": "How do you define optional query parameters in FastAPI?",
+            "answerable": true,
+            "candidate_ids": [
+                "2cb0cfa7-bbb7-5abb-8e79-ed428a206a5f",
+                "3eb5776c-61de-5787-bdcc-705dd3223d72",
+                "4291f619-0a68-5004-813b-c32cabde02fd",
+                "76d3b60e-422f-5a2b-918b-fd15e22d966b",
+                "df12b801-975e-56b2-aa4f-9ebb37acfa5e"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA04",
+            "query": "How do you validate a JSON request body using Pydantic?",
+            "answerable": true,
+            "candidate_ids": [
+                "084a5cb9-2e25-5821-9453-cf2ee7c4ae61",
+                "1e56d519-d003-59a4-8f97-5e762e134541",
+                "1ed75f54-ce72-520b-9a6c-dfe8ac078c4d",
+                "8ab86b8e-4846-55c8-b640-a01dc290ecfb",
+                "ce76a078-1cba-5e82-8f6d-37e918d923f1",
+                "d9f585df-83c9-560a-88b0-74d91f7422c9"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA05",
+            "query": "How do you use response models in FastAPI?",
+            "answerable": true,
+            "candidate_ids": [
+                "084a5cb9-2e25-5821-9453-cf2ee7c4ae61",
+                "14038786-1e81-578e-942c-961e6d37c6fe",
+                "651a756e-a763-57bd-ba1c-afd93532b44c",
+                "93a99d37-4760-5e19-89d2-5078de3e4bb0",
+                "e7d9dd57-fc03-5e78-96b8-a45869cf407a"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA06",
+            "query": "How do you return HTTP errors in FastAPI?",
+            "answerable": true,
+            "candidate_ids": [
+                "0b49a0d3-1c26-526c-99a2-8f2d1ce57ed2",
+                "400320ea-cb02-5302-a816-121d7f165ec4",
+                "b231bc57-bd2d-5f7e-b935-9523a6c45ec3",
+                "e57b417f-9ab0-5c22-aed8-6b664525b717",
+                "f7a9ddad-a502-5ae6-8c45-496408a2361d"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA07",
+            "query": "How does dependency injection work using Depends in FastAPI?",
+            "answerable": true,
+            "candidate_ids": [
+                "655ef377-885b-53e4-ba01-f108a066d455",
+                "9000031b-acfc-57ce-a5c9-4b9f1ac81ed6",
+                "ba4cbaf6-1b1d-5412-b836-a8f9cc2c6750",
+                "bcbef7b4-a552-535c-9f17-7784664a9051",
+                "eceda32f-2e06-5484-ba1e-c51a39b0ca32"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA08",
+            "query": "How do you configure CORS in FastAPI?",
+            "answerable": true,
+            "candidate_ids": [
+                "38573e96-7d8a-5990-bafd-d02136750c9f",
+                "7668f2db-988c-5b2e-afa7-4a7d61c36e64",
+                "7a6c638d-1374-5064-9905-0f7baba03586",
+                "c7fd2dfd-0b89-5d3b-b587-da1a0cf8fbf7",
+                "e95a6b28-61ef-5b24-89fb-6b1e33bfc75f"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA09",
+            "query": "How do you execute background tasks in FastAPI?",
+            "answerable": true,
+            "candidate_ids": [
+                "032df0fa-cb47-52f5-803d-d5b64f778de1",
+                "4031ae2c-a6b3-514a-857a-009d80d8c8d8",
+                "96fb1a60-4fbc-5322-8750-961a32c26843",
+                "c0435efb-c6b2-5472-abc6-9e200f2744e4",
+                "ca1bf414-7b1c-56d9-9f35-df1adae1f7bd"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "FA10",
+            "query": "How do you test FastAPI endpoints using TestClient?",
+            "answerable": true,
+            "candidate_ids": [
+                "37d934fe-81c6-523d-9fca-2fc9d89b0687",
+                "7d7cb8b8-9a20-5c56-b351-3616420851e1",
+                "9a6f8978-af54-5d68-9e53-ce3de578cf7a",
+                "e486ceda-7de2-5e1b-8ea6-0095c51dc79f",
+                "fece894c-c1ab-5cb5-84b0-ab34c0f8de17"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "OOD01",
+            "query": "How do I cook chicken biryani?",
+            "answerable": false,
+            "candidate_ids": [
+                "0a389540-1920-5a3f-98af-2187930ab297",
+                "b179b3f0-c1f1-5129-8b48-d514c8a64b13",
+                "bb0929c4-e8cb-5391-89ef-978900efc157",
+                "c1b9dcf0-3045-584d-a3bd-f1f9d24d89c9",
+                "d461c9f1-4710-5529-9ef9-2c58df0eb4e0"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "OOD02",
+            "query": "What causes earthquakes?",
+            "answerable": false,
+            "candidate_ids": [
+                "15111b9e-d445-53c4-b5de-750582d5693e",
+                "3aa9f52e-2ce0-5393-b457-e283e64f65db",
+                "45e3ea76-f9b9-5259-bdf2-611c0dbb2787",
+                "75088ec5-5bd8-5101-bccc-59fa1723ceb4",
+                "b9236e17-c0da-54d3-9d86-5008886ba64a"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "OOD03",
+            "query": "How do I grow mango trees?",
+            "answerable": false,
+            "candidate_ids": [
+                "4fc9f091-4b9a-5573-9a5c-09232da0dfa3",
+                "910f5dab-1193-50aa-8c66-9a056da8723c",
+                "9aef91fc-9bf7-502f-b3be-07f045b6b92c",
+                "ce17b558-b69e-57f9-9692-e498425a643e",
+                "d461c9f1-4710-5529-9ef9-2c58df0eb4e0"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "OOD04",
+            "query": "What are the rules of cricket?",
+            "answerable": false,
+            "candidate_ids": [
+                "6a241951-e497-5233-99dd-684ad8935c18",
+                "b25753db-edd1-5486-a7ee-90386626e7ae",
+                "cdcafd6e-5b29-5a34-b2c9-1d489d2ff265",
+                "e3c3ce95-31e6-5ac5-b908-099819a61c05",
+                "fbb594eb-d1cd-5171-a623-0190c004bd6c"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        },
+        {
+            "query_id": "OOD05",
+            "query": "How do I prepare chocolate cake?",
+            "answerable": false,
+            "candidate_ids": [
+                "38573e96-7d8a-5990-bafd-d02136750c9f",
+                "65f0fa17-aaed-5833-b424-587ba9c7be3f",
+                "bb0929c4-e8cb-5391-89ef-978900efc157",
+                "d461c9f1-4710-5529-9ef9-2c58df0eb4e0",
+                "df49f1b1-6203-56c8-a7e5-692b2950dcae"
+            ],
+            "relevance_map": {},
+            "annotation_complete": false,
+            "known_relevant_count": 0
+        }
+    ]
+}

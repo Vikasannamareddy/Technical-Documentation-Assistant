@@ -40,3 +40,11 @@ data/qdrant/
 htmlcov/
 
 data/processed/reports/
+# Evaluation backups
+data/evaluation/backups/
+# Generated candidate pool
+data/evaluation/candidates.json
+# Temporary evaluation files
+data/evaluation/*.tmp
+# Generated benchmark reports
+data/processed/reports/
