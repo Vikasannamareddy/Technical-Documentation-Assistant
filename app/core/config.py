@@ -57,6 +57,14 @@ class Settings(BaseSettings):
     BM25_SCROLL_BATCH_SIZE:int=100
     BM25_EXPAND_IDENTIFIERS:bool=True
 
+    HYBRID_SEMANTIC_TOP_K:int=10
+    HYBRID_BM25_TOP_K:int=10
+    HYBRID_TOP_K:int=5
+    HYBRID_SEMANTIC_WEIGHT:float=0.5
+    HYBRID_BM25_WEIGHT:float=0.5
+    HYBRID_RRF_K:int=60
+    HYBRID_ENABLE_FALLBACK:bool=False
+
     # Retrieval settings
     RETRIEVAL_TOP_K: int = Field(default=5, gt=0)
     model_config = SettingsConfigDict(
