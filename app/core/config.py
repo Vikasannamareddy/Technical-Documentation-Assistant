@@ -51,6 +51,12 @@ class Settings(BaseSettings):
     CHUNK_SIZE_TOKENS: int = Field(default=240, gt=0)
     CHUNK_OVERLAP_TOKENS: int = Field(default=40, ge=0)
 
+    BM25_K1:float=1.2
+    BM25_B:float=0.75
+    BM25_TOP_K:int=5
+    BM25_SCROLL_BATCH_SIZE:int=100
+    BM25_EXPAND_IDENTIFIERS:bool=True
+
     # Retrieval settings
     RETRIEVAL_TOP_K: int = Field(default=5, gt=0)
     model_config = SettingsConfigDict(
