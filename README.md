@@ -292,3 +292,87 @@ Export the completed baseline:
 ```powershell
 python -m scripts.export_reranking_baseline
 ```
+## Context Engineering and Prompt Construction
+
+The Technical Documentation Assistant implements a modular context engineering layer that transforms retrieved documentation into structured, token-budgeted, LLM-ready messages.
+
+### Features
+
+- Document validation and exact duplicate detection using SHA-256 hashing.
+- Near-duplicate detection using shingle-based Jaccard similarity.
+- Code-aware near-duplicate filtering.
+- Rank-preserving document selection.
+- Configurable document and token limits.
+- Token estimation using the `o200k_harmony` tokenizer.
+- Dynamic context budgeting with output token reservation and safety margins.
+- Request-local citation identifiers and source mapping.
+- Structured JSON documentation serialization.
+- Grounded system prompts with insufficient-evidence instructions.
+- Separation of application instructions from untrusted retrieved content.
+- Bounded context-budget correction retries.
+- Dependency-injected retrieval-to-prompt orchestration.
+- Document accounting and component-level latency diagnostics.
+
+### Context Engineering Architecture
+
+```mermaid
+flowchart TD
+    A[User Query] --> B[Input Validation]
+    B --> C[Semantic Retrieval]
+    B --> D[BM25 Retrieval]
+    C --> E[Reciprocal Rank Fusion]
+    D --> E
+    E --> F[Document Filtering]
+    F --> G[Token-Aware Context Selection]
+    G --> H[Citation Assignment]
+    H --> I[Prompt Construction]
+    I --> J[Final Token Budget Validation]
+    J --> K[LLM-Ready Messages]
+```
+
+### Default Configuration
+
+| Parameter | Value |
+|---|---|
+| Retrieval depth | 10 |
+| Maximum retrieval depth | 50 |
+| Maximum context documents | 5 |
+| Maximum context tokens | 2000 |
+| Near-duplicate similarity threshold | 0.90 |
+| Application context window | 8192 |
+| Reserved output tokens | 1024 |
+| Token safety margin | 256 |
+| Tokenizer | o200k_harmony |
+| Default reranking | Disabled |
+
+### Testing
+
+Run context engineering unit tests:
+
+```bash
+python -m pytest tests/test_context_models.py tests/test_document_filter.py tests/test_token_counter.py tests/test_context_builder.py tests/test_prompt_builder.py tests/test_context_pipeline.py -q
+```
+
+Measure context engineering coverage:
+
+```bash
+python -m pytest tests/test_context_models.py tests/test_document_filter.py tests/test_token_counter.py tests/test_context_builder.py tests/test_prompt_builder.py tests/test_context_pipeline.py --cov=app.context --cov-report=term-missing
+```
+
+Execute real retrieval-to-prompt integration testing:
+
+```bash
+python -m scripts.test_context_pipeline
+```
+
+The integration tests validate document accounting, citation mapping, token budgets, retrieval depth, empty retrieval handling, request validation and corpus integrity.
+
+### Design Decisions and Limitations
+
+- The application retrieves more candidates than it includes in the final prompt to accommodate filtering and token-budget constraints.
+- Cross-encoder reranking is disabled by default based on preliminary retrieval quality and latency measurements. Complete human relevance annotations are required before making a final decision.
+- Token counts are local estimates and may differ from provider-reported usage.
+- JSON serialization and message separation reduce structural ambiguity but do not guarantee prompt injection resistance.
+- Nonempty context does not guarantee relevant or sufficient evidence.
+- Structural integration tests do not establish answer faithfulness or citation correctness.
+- LLM generation and post-generation citation validation are implemented in the next development milestone.
