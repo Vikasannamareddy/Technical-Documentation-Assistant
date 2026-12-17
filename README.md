@@ -182,4 +182,113 @@ flowchart TD
     N --> O[Human Relevance Judgments]
     N --> P[Ranking Metrics]
 ```
+## Cross-Encoder Reranking
 
+The retrieval pipeline supports optional cross-encoder reranking using `cross-encoder/ms-marco-MiniLM-L6-v2`.
+
+### Retrieval architecture
+
+```text
+User Query
+    |
+    +-- Semantic Retrieval (Qdrant)
+    |
+    +-- BM25 Retrieval
+    |
+    v
+Weighted Reciprocal Rank Fusion
+    |
+    v
+Top 10 Hybrid Candidates
+    |
+    v
+Optional Cross-Encoder Reranking
+    |
+    v
+Final Top 5 Documents
+```
+
+### Reranking features
+
+- Joint query-document relevance scoring
+- Configurable CPU inference batch size
+- Raw cross-encoder relevance logits
+- Deterministic ranking
+- Token-length and truncation diagnostics
+- Defensive copying of candidate documents
+- Configurable failure handling
+- Candidate-set consistency validation
+- Query-level ranking diagnostics
+
+### Performance optimization
+
+CPU-based cross-encoder inference was benchmarked using batch sizes 1, 2, 4 and 8.
+
+| Batch size | Mean reranking latency | P95 latency |
+|---|---:|---:|
+| 1 | 2415.660 ms | 5579.942 ms |
+| 2 | 1593.815 ms | 2719.462 ms |
+| 4 | 1185.146 ms | 1345.009 ms |
+| 8 | 1109.893 ms | 1162.810 ms |
+
+Batch size 8 reduced observed mean reranking latency by approximately 54.05% compared with batch size 1 while preserving ranking consistency in the tested workload.
+
+### Preliminary comparative evaluation
+
+The evaluation corpus contains 744 Python and FastAPI documentation chunks.
+
+| Method | Precision@5 | Recall@5 | MRR@5 | nDCG@5 | Mean latency |
+|---|---:|---:|---:|---:|---:|
+| Semantic | 0.5600 | 0.5505 | 0.6000 | 0.5790 | 30.106 ms |
+| BM25 | 0.6400 | 0.4909 | 1.0000 | 0.6915 | 7.338 ms |
+| Hybrid | 0.4800 | 0.4172 | 0.9000 | 0.6015 | 40.001 ms |
+| Reranked | 0.4400 | 0.3949 | 0.6500 | 0.5076 | 1226.265 ms |
+
+Latency was measured at retrieval depth 10 across 25 queries.
+
+### Engineering findings
+
+Cross-encoder reranking preserved the complete hybrid candidate set for all 25 evaluation queries. However, preliminary evaluation showed a 15.62% reduction in nDCG@5 and approximately 30.66 times higher mean retrieval latency compared with hybrid retrieval.
+
+Reranking is therefore retained as an optional component and disabled by default pending further evaluation.
+
+### Evaluation limitations
+
+- Only five of twenty answerable queries were eligible for ranking evaluation.
+- Human relevance annotation progress was 15.18%.
+- Unjudged documents receive zero gain under the preliminary evaluation policy.
+- Recall is measured against known relevant documents in the annotated candidate pool.
+- Results are not final production-quality measurements.
+- Further evaluation is required before selecting a permanent retrieval strategy.
+
+### Benchmark commands
+
+Run a preliminary comparative benchmark:
+
+```powershell
+python -m scripts.run_reranking_benchmark --k 1 3 5 10 --allow-partial
+```
+
+Analyze benchmark results:
+
+```powershell
+python -m scripts.analyze_reranking_benchmark --k 5
+```
+
+Export a preliminary baseline:
+
+```powershell
+python -m scripts.export_reranking_baseline --allow-preliminary
+```
+
+Run a strict benchmark after completing relevance annotations:
+
+```powershell
+python -m scripts.run_reranking_benchmark --k 1 3 5 10
+```
+
+Export the completed baseline:
+
+```powershell
+python -m scripts.export_reranking_baseline
+```

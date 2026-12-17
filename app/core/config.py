@@ -65,6 +65,15 @@ class Settings(BaseSettings):
     HYBRID_RRF_K:int=60
     HYBRID_ENABLE_FALLBACK:bool=False
 
+    RERANKER_ENABLED:bool=False
+    RERANKER_MODEL:str="cross-encoder/ms-marco-MiniLM-L6-v2"
+    RERANKER_DEVICE:str="cpu"
+    RERANKER_BATCH_SIZE:int=8
+    RERANKER_MAX_LENGTH:int=512
+    RERANKER_CANDIDATE_TOP_K:int=10
+    RERANKER_TOP_K:int=5
+    RERANKER_ENABLE_FALLBACK:bool=False
+
     # Retrieval settings
     RETRIEVAL_TOP_K: int = Field(default=5, gt=0)
     model_config = SettingsConfigDict(

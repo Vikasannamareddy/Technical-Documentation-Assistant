@@ -2,7 +2,7 @@
     "schema_version": 1,
     "collection_name": "technical_documentation_v2",
     "collection_fingerprint": "20ef5a11e626372640ef46ecfe93aff6788435f1a4cf3de1129ce26ebf659364",
-    "updated_at": "2026-12-16T19:29:16.820162+00:00",
+    "updated_at": "2026-12-17T17:43:34.445071+00:00",
     "queries": [
         {
             "query_id": "PY01",
@@ -393,6 +393,20 @@
                     "relevance": 2,
                     "source": "https://docs.python.org/3.11/library/collections.html",
                     "notes": ""
+                },
+                {
+                    "query_id": "PY03",
+                    "chunk_id": "dab6b5bf-726b-5d2a-a368-c7d49356b427",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY03",
+                    "chunk_id": "3373a00b-0f4f-51e6-8b21-03171abfea31",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/introduction.html",
+                    "notes": ""
                 }
             ]
         },
@@ -435,6 +449,83 @@
                     "relevance": 0,
                     "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
                     "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "9732e540-e63a-522a-b220-cf8e3be38bca",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/library/collections.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "90c3f212-a69e-5c9f-9e82-1cac84264810",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/library/collections.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "06215bb9-69ac-5692-be89-cefdf171ef7f",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "994e4801-0f66-5e23-b610-4061851c2e8b",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/library/collections.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "f25f7e1e-aa54-548b-bf00-05872bf4f641",
+                    "relevance": 2,
+                    "source": "https://fastapi.tiangolo.com/tutorial/testing/",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "2acef2a7-f3fd-56a6-9cde-ebc1c4eb331a",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/library/collections.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "b207c776-a529-5c8b-86f7-d61a2fdb419e",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/library/collections.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "329b87af-94bc-52b5-b141-9c975ac937de",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/datastructures.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "83afe1ab-672a-56ef-a804-307415f898f1",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/inputoutput.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "33706f8d-3312-5400-9d73-c17aaac163f1",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/library/functools.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY04",
+                    "chunk_id": "88753c20-44ed-5ebe-ac77-770fb71bd0b9",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/library/functools.html",
+                    "notes": ""
                 }
             ]
         },
@@ -476,6 +567,146 @@
                     "chunk_id": "c09acb28-187e-5a97-8ded-55f96e5894f8",
                     "relevance": 2,
                     "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "810a3399-19ce-5d76-81fe-a36ce22fd6a9",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "e96625c2-fe08-5638-880a-d61f65dbbe46",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "487b15c5-21fd-54a9-8052-a8da042c2e69",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "75430121-1048-5d1a-8174-85e7dd56e8fc",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "b0cca746-bc05-52e2-979b-84ab8f5d82f8",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "56cb332e-dfc8-58ee-a3cf-755664b1eba0",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "f25f7e1e-aa54-548b-bf00-05872bf4f641",
+                    "relevance": 1,
+                    "source": "https://fastapi.tiangolo.com/tutorial/testing/",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "2d28d06c-c427-5a54-b90e-ba2ab4b404c7",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY05",
+                    "chunk_id": "d63adcd0-9fc5-5db6-9d56-4c08ae246592",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/errors.html",
+                    "notes": ""
+                }
+            ]
+        },
+        {
+            "query_id": "PY06",
+            "query": "How does inheritance work in Python classes?",
+            "answerable": true,
+            "judgments": [
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "2badf77a-d3e1-59c8-9a2e-2fa3832eae10",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "afb6999b-44fe-5e00-b151-cdefd788ebcb",
+                    "relevance": 0,
+                    "source": "https://fastapi.tiangolo.com/tutorial/response-model/",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "999e6b60-cf26-5732-874d-f967d83bcfaf",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "d7d4744d-5edb-5af9-a6c1-2fbe08bf9144",
+                    "relevance": 0,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "ad666997-3056-586e-960b-e319fb409938",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/controlflow.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "0a59abe5-fbdf-5a25-be8a-1b3b4cf460c3",
+                    "relevance": 2,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "c95662a0-e2a7-562a-bb65-df1f1bb89c07",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "776ac4c6-8982-54b7-a6af-86443278f3c5",
+                    "relevance": 3,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "1f0e352b-6973-52fd-931d-fb2680c98750",
+                    "relevance": 1,
+                    "source": "https://docs.python.org/3.11/tutorial/classes.html",
+                    "notes": ""
+                },
+                {
+                    "query_id": "PY06",
+                    "chunk_id": "b961a4b1-fc9b-5fcc-9e7d-9f153f524c9b",
+                    "relevance": 2,
+                    "source": "https://fastapi.tiangolo.com/tutorial/response-model/",
                     "notes": ""
                 }
             ]
