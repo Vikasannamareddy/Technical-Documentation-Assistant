@@ -87,6 +87,10 @@ class Settings(BaseSettings):
     LLM_CONTEXT_WINDOW:int=8192
     LLM_MESSAGE_OVERHEAD_TOKENS:int=8
     LLM_REPLY_OVERHEAD_TOKENS:int=8
+
+    GROQ_TEMPERATURE:float=0.1
+    GENERATION_REQUIRE_CITATIONS:bool=True
+    GENERATION_MAX_REPAIR_ATTEMPTS:int=1
     # Retrieval settings
     RETRIEVAL_TOP_K: int = Field(default=5, gt=0)
     model_config = SettingsConfigDict(

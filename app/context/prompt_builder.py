@@ -35,7 +35,12 @@ class PromptBuilder:
         "supported by the documentation.\n"
         "11. Do not claim to have executed code or verified "
         "external resources.\n"
-        "12. Do not fabricate citations when no evidence exists."
+        "12. Do not fabricate citations when no evidence exists.\n"
+        "13. When the supplied documentation cannot support an answer, "
+        "respond with exactly INSUFFICIENT_EVIDENCE and nothing else.\n"
+        "14. For a supported answer, cite sources using individual "
+        "markers such as [S1] and [S2]. Do not use grouped citations "
+        "such as [S1, S2]."
     )
     MAX_BUDGET_RETRIES=3
     def __init__(
