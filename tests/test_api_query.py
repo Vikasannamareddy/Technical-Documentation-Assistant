@@ -171,9 +171,10 @@ def test_service_unavailable():
             }
         )
         assert response.status_code==503
-        assert response.json()=={
-            "detail":"RAG service is not ready"
-        }
+        data=response.json()
+        assert data["detail"]=="RAG service is not ready"
+        assert data["error_code"]=="SERVICE_UNAVAILABLE"
+        assert data["metadata"]["request_id"]==response.headers["X-Request-ID"]
 def test_generation_error(api_client):
     client,service=api_client
     service.ask.side_effect=GenerationError(
@@ -186,9 +187,10 @@ def test_generation_error(api_client):
         }
     )
     assert response.status_code==502
-    assert response.json()=={
-        "detail":"Answer generation failed"
-    }
+    data=response.json()
+    assert data["detail"]=="Answer generation failed"
+    assert data["error_code"]=="ANSWER_GENERATION_FAILED"
+    assert data["metadata"]["request_id"]==response.headers["X-Request-ID"]
     assert "Internal provider error" not in response.text
     service.ask.assert_called_once()
 def test_unexpected_internal_error():

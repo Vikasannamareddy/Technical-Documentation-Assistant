@@ -3,11 +3,9 @@ from contextlib import asynccontextmanager
 from typing import Any,AsyncContextManager,Callable
 from fastapi import FastAPI
 from app.api.config import APISettings
-from app.api.middleware.request_id import (
-    RequestIDMiddleware,
-    internal_server_error
-)
+from app.api.middleware.request_id import RequestIDMiddleware
 from app.api.middleware.process_time import ProcessTimeMiddleware
+from app.api.error_handlers import register_exception_handlers
 from app.api.routes.health import router as health_router
 from app.api.routes.query import router as query_router
 logger=logging.getLogger(__name__)
@@ -63,30 +61,16 @@ def create_app(
     )
     application.state.rag_service=None
     application.state.api_settings=settings
-    application.add_middleware(
-        RequestIDMiddleware
-    )
-    application.add_middleware(
-        ProcessTimeMiddleware
-    )
-    application.add_exception_handler(
-        Exception,
-        internal_server_error
-    )
-    @application.get(
-        "/",
-        tags=["System"]
-    )
+    application.add_middleware(RequestIDMiddleware)
+    application.add_middleware(ProcessTimeMiddleware)
+    register_exception_handlers(application)
+    @application.get("/",tags=["System"])
     async def root()->dict[str,str]:
         return {
             "name":APP_NAME,
             "version":APP_VERSION,
             "documentation":"/docs"
         }
-    application.include_router(
-        health_router
-    )
-    application.include_router(
-        query_router
-    )
+    application.include_router(health_router)
+    application.include_router(query_router)
     return application

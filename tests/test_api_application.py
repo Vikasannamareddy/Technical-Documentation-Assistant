@@ -43,9 +43,10 @@ def test_readiness_without_service():
     with TestClient(application) as client:
         response=client.get("/ready")
         assert response.status_code==503
-        assert response.json()=={
-            "detail":"RAG service is not ready"
-        }
+        data=response.json()
+        assert data["detail"]=="RAG service is not ready"
+        assert data["error_code"]=="SERVICE_UNAVAILABLE"
+        assert data["metadata"]["request_id"]==response.headers["X-Request-ID"]
 def test_service_lifecycle(lifecycle):
     application,service,events=lifecycle
     assert application.state.rag_service is None

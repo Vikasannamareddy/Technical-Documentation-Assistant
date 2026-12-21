@@ -4,6 +4,9 @@ from fastapi import APIRouter,Depends,HTTPException,status
 from app.api.config import APISettings
 from fastapi import Request
 from app.api.response_metadata import ResponseMetadata
+from app.api.exceptions import AnswerGenerationAPIError
+from app.api.error_models import ErrorResponse
+from app.api.exceptions import OperationalLimitAPIError
 from app.api.dependencies import (
     get_rag_service,
     get_api_settings
@@ -28,36 +31,25 @@ def validate_operational_limits(
     settings:APISettings
 )->int:
     if len(request.query)>settings.max_query_chars:
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                f"Query exceeds the configured maximum of "
-                f"{settings.max_query_chars} characters"
-            )
+        raise OperationalLimitAPIError(
+            field="query",
+            limit=settings.max_query_chars
         )
-    if (
-        request.source is not None
-        and len(request.source)>settings.max_source_chars
-    ):
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                f"Source exceeds the configured maximum of "
-                f"{settings.max_source_chars} characters"
+    if request.source is not None:
+        if len(request.source)>settings.max_source_chars:
+            raise OperationalLimitAPIError(
+                field="source",
+                limit=settings.max_source_chars
             )
-        )
     effective_top_k=(
         request.top_k
         if request.top_k is not None
         else settings.default_top_k
     )
     if effective_top_k>settings.max_top_k:
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                f"top_k exceeds the configured maximum of "
-                f"{settings.max_top_k}"
-            )
+        raise OperationalLimitAPIError(
+            field="top_k",
+            limit=settings.max_top_k
         )
     return effective_top_k
 @router.post(
@@ -71,13 +63,23 @@ def validate_operational_limits(
         "may impose stricter request limits."
     ),
     responses={
-        502:{
-            "description":"Answer generation failed"
-        },
-        503:{
-            "description":"RAG service unavailable"
-        }
+    422:{
+        "model":ErrorResponse,
+        "description":"Invalid request"
+    },
+    500:{
+        "model":ErrorResponse,
+        "description":"Internal server error"
+    },
+    502:{
+        "model":ErrorResponse,
+        "description":"Answer generation failed"
+    },
+    503:{
+        "model":ErrorResponse,
+        "description":"RAG service unavailable"
     }
+}
 )
 def query(
     request:QueryRequest,
@@ -101,13 +103,10 @@ def query(
         )
     except GenerationError as exc:
         logger.warning(
-            "Answer generation failed: %s",
+            "Answer generation failed | error_type=%s",
             type(exc).__name__
         )
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Answer generation failed"
-        ) from exc
+        raise AnswerGenerationAPIError() from exc
     metadata=ResponseMetadata.create(
     request_id=http_request.state.request_id,
     api_version=http_request.app.version
