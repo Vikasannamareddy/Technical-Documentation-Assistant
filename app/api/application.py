@@ -2,6 +2,12 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Any,AsyncContextManager,Callable
 from fastapi import FastAPI
+from app.api.config import APISettings
+from app.api.middleware.request_id import (
+    RequestIDMiddleware,
+    internal_server_error
+)
+from app.api.middleware.process_time import ProcessTimeMiddleware
 from app.api.routes.health import router as health_router
 from app.api.routes.query import router as query_router
 logger=logging.getLogger(__name__)
@@ -9,8 +15,14 @@ ServiceFactory=Callable[[],AsyncContextManager[Any]]
 APP_NAME="Technical Documentation Assistant"
 APP_VERSION="1.0.0"
 def create_app(
-    service_factory:ServiceFactory|None=None
+    service_factory:ServiceFactory|None=None,
+    api_settings:APISettings|None=None
 )->FastAPI:
+    settings=(
+        api_settings
+        if api_settings is not None
+        else APISettings()
+    )
     @asynccontextmanager
     async def lifespan(application:FastAPI):
         logger.info("Application startup started")
@@ -50,6 +62,17 @@ def create_app(
         lifespan=lifespan
     )
     application.state.rag_service=None
+    application.state.api_settings=settings
+    application.add_middleware(
+        RequestIDMiddleware
+    )
+    application.add_middleware(
+        ProcessTimeMiddleware
+    )
+    application.add_exception_handler(
+        Exception,
+        internal_server_error
+    )
     @application.get(
         "/",
         tags=["System"]

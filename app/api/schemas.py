@@ -1,6 +1,11 @@
 from typing import Annotated,Literal
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict,Field,field_validator
 from app.generation.generation_models import RAGResponse
+from app.api.response_metadata import ResponseMetadata
+from app.api.input_validation import (
+    validate_query_characters,
+    validate_source_characters
+)
 MAX_QUERY_CHARS=4000
 MAX_TOP_K=50
 MAX_SOURCE_CHARS=2048
@@ -29,6 +34,18 @@ class QueryRequest(BaseModel):
         max_length=MAX_SOURCE_CHARS,
         description="Optional exact document source filter"
     )
+    @field_validator("query",mode="before")
+    @classmethod
+    def validate_query(cls,value:object)->object:
+        if isinstance(value,str):
+            return validate_query_characters(value)
+        return value
+    @field_validator("source",mode="before")
+    @classmethod
+    def validate_source(cls,value:object)->object:
+        if isinstance(value,str):
+            return validate_source_characters(value)
+        return value
 class APIResponseModel(BaseModel):
     model_config=ConfigDict(
         from_attributes=True,
@@ -72,16 +89,15 @@ class QueryDiagnosticsResponse(APIResponseModel):
 class QueryResponse(APIResponseModel):
     query:str
     answer:str
-    status:Literal[
-        "answered",
-        "insufficient_evidence"
-    ]
+    status:Literal["answered","insufficient_evidence"]
     citations:list[CitationResponse]
     diagnostics:QueryDiagnosticsResponse
+    metadata:ResponseMetadata|None=None
     @classmethod
     def from_rag_response(
         cls,
-        result:RAGResponse
+        result:RAGResponse,
+        metadata:ResponseMetadata|None=None
     )->"QueryResponse":
         citations=[
             CitationResponse.model_validate(citation)
@@ -103,5 +119,6 @@ class QueryResponse(APIResponseModel):
             answer=result.answer,
             status=result.status,
             citations=citations,
-            diagnostics=diagnostics
+            diagnostics=diagnostics,
+            metadata=metadata
         )

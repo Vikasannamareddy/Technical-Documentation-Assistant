@@ -48,3 +48,5 @@ data/evaluation/candidates.json
 data/evaluation/*.tmp
 # Generated benchmark reports
 data/processed/reports/
+
+.env.api

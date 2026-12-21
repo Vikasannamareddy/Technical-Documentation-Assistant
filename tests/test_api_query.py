@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 from app.api.application import create_app
 from app.generation.exceptions import GenerationError
+from app.api.config import APISettings
 QUERY_ENDPOINT="/api/v1/query"
 @pytest.fixture
 def rag_result():
@@ -65,8 +66,16 @@ def api_client(rag_result):
     @asynccontextmanager
     async def service_factory():
         yield service
+    settings=APISettings(
+        _env_file=None,
+        max_query_chars=4000,
+        max_top_k=50,
+        default_top_k=10,
+        max_source_chars=2048
+    )
     application=create_app(
-        service_factory=service_factory
+        service_factory=service_factory,
+        api_settings=settings
     )
     with TestClient(application) as client:
         yield client,service
@@ -109,7 +118,7 @@ def test_default_request_parameters(api_client):
     assert response.status_code==200
     service.ask.assert_called_once_with(
         query="Python exceptions",
-        top_k=None,
+        top_k=10,
         source=None
     )
 def test_insufficient_evidence(

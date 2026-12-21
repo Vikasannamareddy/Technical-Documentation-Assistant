@@ -501,3 +501,115 @@ quality, concurrent throughput or production load capacity.
 - Citation validation confirms reference consistency, not factual entailment.
 - Retrieval quality evaluation requires completion of the human annotation dataset.
 - The local API is intended for development and is not yet protected by production authentication or rate limiting.
+
+## FastAPI Backend
+
+The Technical Documentation Assistant exposes a Retrieval-Augmented
+Generation API for Python and FastAPI documentation.
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | / | Application information |
+| GET | /health | Application health check |
+| GET | /ready | RAG service readiness check |
+| POST | /api/v1/query | Generate a grounded documentation answer |
+| GET | /docs | Swagger API documentation |
+| GET | /redoc | ReDoc API documentation |
+| GET | /openapi.json | OpenAPI specification |
+
+### API Features
+
+- Application lifespan management
+- Shared RAG service initialization
+- Dependency injection
+- Strict Pydantic request validation
+- Configurable operational limits
+- Advanced character validation
+- Request ID middleware
+- Request processing time middleware
+- Response metadata
+- UTC response timestamps
+- Retrieval and generation diagnostics
+- Citation validation and repair
+- Insufficient-evidence responses
+
+### API Configuration
+
+API operational settings are maintained in `.env.api`.
+
+| Variable | Default |
+|----------|---------|
+| API_MAX_QUERY_CHARS | 4000 |
+| API_MAX_TOP_K | 50 |
+| API_DEFAULT_TOP_K | 10 |
+| API_MAX_SOURCE_CHARS | 2048 |
+
+A configuration template is available in `.env.api.example`.
+
+### Start the API
+
+```bash
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+Swagger documentation:
+
+http://127.0.0.1:8000/docs
+
+### Example Query
+
+```json
+{
+    "query": "How do Python functions work?",
+    "top_k": 5
+}
+```
+
+### Response Headers
+
+| Header | Description |
+|--------|-------------|
+| X-Request-ID | Unique request identifier |
+| X-Process-Time-MS | Server processing time until response start |
+
+### Response Metadata
+
+Successful query responses contain metadata including:
+
+- Request ID
+- API version
+- UTC metadata generation timestamp
+
+The request ID in the response body matches the request ID header,
+allowing API responses to be correlated with server logs.
+
+### Automated Testing
+
+Run the complete regression suite:
+
+```bash
+python -m pytest tests/ -q
+```
+
+Run API coverage:
+
+```bash
+python -m pytest tests/ --cov=app.api --cov-report=term-missing
+```
+
+### Integration Testing
+
+With the API server running and Qdrant and Groq configured:
+
+```bash
+python -m scripts.test_api_integration --all
+```
+
+### Current Limitations
+
+- Retrieval quality evaluation requires completion of relevance annotations.
+- Citation ID validation alone does not establish answer faithfulness.
+- Out-of-domain detection requires further calibration.
+- Authentication, rate limiting and deployment hardening remain planned.
