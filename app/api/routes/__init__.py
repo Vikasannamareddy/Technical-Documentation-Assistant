@@ -1,0 +1,1 @@
+"""API route definitions for the Technical Documentation Assistant."""

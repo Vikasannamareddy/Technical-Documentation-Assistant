@@ -376,3 +376,128 @@ The integration tests validate document accounting, citation mapping, token budg
 - Nonempty context does not guarantee relevant or sufficient evidence.
 - Structural integration tests do not establish answer faithfulness or citation correctness.
 - LLM generation and post-generation citation validation are implemented in the next development milestone.
+
+## REST API
+
+The Technical Documentation Assistant exposes its RAG pipeline through a versioned FastAPI REST API.
+
+### Backend Features
+
+- FastAPI application factory pattern
+- Application lifespan management
+- Shared RAG service initialization
+- Dedicated RAG worker thread
+- Dependency injection
+- Pydantic request and response validation
+- Grounded answer generation with Groq
+- Citation validation and automatic repair
+- Token usage and latency diagnostics
+- Graceful resource cleanup
+- Swagger and ReDoc documentation
+
+### Start the API Server
+
+```bash
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+### Available Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | / | Application information |
+| GET | /health | Application liveness |
+| GET | /ready | RAG service readiness |
+| POST | /api/v1/query | Generate a documentation-based answer |
+| GET | /docs | Interactive Swagger documentation |
+| GET | /redoc | API reference |
+| GET | /openapi.json | OpenAPI specification |
+
+### Example Request
+
+POST /api/v1/query
+
+```json
+{
+    "query": "How do you handle exceptions in Python?",
+    "top_k": 5,
+    "source": null
+}
+```
+
+### Request Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| query | string | Technical question, maximum 4000 characters after trimming |
+| top_k | integer or null | Retrieval depth between 1 and 50 |
+| source | string or null | Optional exact document source filter |
+
+If top_k is omitted, the configured retrieval pipeline default is used.
+
+### Response
+
+The API returns:
+
+- Generated answer
+- Answer status
+- Citation metadata
+- Retrieval diagnostics
+- Context token count
+- LLM token usage
+- Citation repair statistics
+- End-to-end RAG latency
+
+### HTTP Status Codes
+
+| Status | Description |
+|--------|-------------|
+| 200 | Query processed successfully |
+| 405 | Unsupported HTTP method |
+| 422 | Request validation failure |
+| 500 | Unexpected internal error |
+| 502 | Answer generation failure |
+| 503 | RAG service unavailable |
+
+### API Testing
+
+Run automated unit tests:
+
+```bash
+python -m pytest tests/test_api_application.py tests/test_api_lifecycle.py tests/test_api_schemas.py tests/test_api_query.py -v
+```
+
+With the API server running, execute integration testing:
+
+```bash
+python -m scripts.test_api_integration --all
+```
+
+### Integration Benchmark
+
+| Metric | Observed result |
+|--------|-----------------|
+| Query test cases | 9 |
+| Passed cases | 9 |
+| Answerable queries answered | 6/6 |
+| Out-of-domain queries abstained | 2/2 |
+| Empty-context abstention | 1/1 |
+| Invalid requests rejected | 10/10 |
+| Mean HTTP latency | 12,822.024 ms |
+| Mean LLM latency for API-invoking queries | 14,335.997 ms |
+| Total token usage | 21,971 |
+| Successful citation repairs | 2/2 |
+| Empty-context token usage | 0 |
+
+These results describe a limited integration smoke benchmark.
+They do not establish general answer faithfulness, retrieval
+quality, concurrent throughput or production load capacity.
+
+### Known Limitations
+
+- Retrieval may select irrelevant documentation for out-of-domain questions.
+- LLM generation is currently the dominant latency component.
+- RAG execution is serialized using one dedicated worker.
+- Citation validation confirms reference consistency, not factual entailment.
+- Retrieval quality evaluation requires completion of the human annotation dataset.
+- The local API is intended for development and is not yet protected by production authentication or rate limiting.
