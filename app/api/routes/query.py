@@ -7,6 +7,8 @@ from app.api.response_metadata import ResponseMetadata
 from app.api.exceptions import AnswerGenerationAPIError
 from app.api.error_models import ErrorResponse
 from app.api.exceptions import OperationalLimitAPIError
+from fastapi import Response
+from app.api.query_cache import generate_cache_key
 from app.api.dependencies import (
     get_rag_service,
     get_api_settings
@@ -85,40 +87,68 @@ def query(
     request:QueryRequest,
     service:RAGServiceDependency,
     settings:APISettingsDependency,
-    http_request:Request
+    http_request:Request,
+    http_response:Response
 )->QueryResponse:
     effective_top_k=validate_operational_limits(
-        request=request,
-        settings=settings
+        request,
+        settings
     )
-    logger.info(
-        "Received technical documentation query | top_k=%d",
-        effective_top_k
-    )
-    try:
-        result=service.ask(
+    cache=http_request.app.state.query_cache
+    cache_status="BYPASS"
+    cache_key=None
+    result_response=None
+    if settings.cache_enabled:
+        cache_key=generate_cache_key(
             query=request.query,
             top_k=effective_top_k,
-            source=request.source
+            source=request.source,
+            namespace=settings.cache_namespace
         )
-    except GenerationError as exc:
-        logger.warning(
-            "Answer generation failed | error_type=%s",
-            type(exc).__name__
+        result_response=cache.get(cache_key)
+        cache_status=(
+            "HIT"
+            if result_response is not None
+            else "MISS"
         )
-        raise AnswerGenerationAPIError() from exc
+    if result_response is None:
+        try:
+            result=service.ask(
+                query=request.query,
+                top_k=effective_top_k,
+                source=request.source
+            )
+        except GenerationError as exc:
+            logger.warning(
+                "Answer generation failed | error_type=%s",
+                type(exc).__name__
+            )
+            raise AnswerGenerationAPIError() from exc
+        result_response=QueryResponse.from_rag_response(
+            result=result
+        )
+        if (
+            cache_key is not None
+            and result_response.status=="answered"
+            and result_response.citations
+        ):
+            cache.put(
+                cache_key,
+                result_response
+            )
     metadata=ResponseMetadata.create(
-    request_id=http_request.state.request_id,
-    api_version=http_request.app.version
+        request_id=http_request.state.request_id,
+        api_version=http_request.app.version
     )
-    response=QueryResponse.from_rag_response(
-        result=result,
-        metadata=metadata
+    final_response=result_response.model_copy(
+        update={"metadata":metadata}
     )
+    http_response.headers["X-Cache"]=cache_status
     logger.info(
-        "Query completed | Status: %s | Citations: %d | RAG latency: %.3f ms",
-        response.status,
-        len(response.citations),
-        response.diagnostics.total_latency_ms
+        "Query completed | request_id=%s | cache=%s | status=%s | citations=%d",
+        http_request.state.request_id,
+        cache_status,
+        final_response.status,
+        len(final_response.citations)
     )
-    return response
+    return final_response

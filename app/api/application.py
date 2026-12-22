@@ -8,6 +8,7 @@ from app.api.middleware.process_time import ProcessTimeMiddleware
 from app.api.error_handlers import register_exception_handlers
 from app.api.routes.health import router as health_router
 from app.api.routes.query import router as query_router
+from app.api.query_cache import TTLCache
 logger=logging.getLogger(__name__)
 ServiceFactory=Callable[[],AsyncContextManager[Any]]
 APP_NAME="Technical Documentation Assistant"
@@ -25,6 +26,7 @@ def create_app(
     async def lifespan(application:FastAPI):
         logger.info("Application startup started")
         application.state.rag_service=None
+        application.state.query_cache.clear()
         try:
             if service_factory is None:
                 logger.warning(
@@ -49,6 +51,7 @@ def create_app(
                     application.state.rag_service=None
         finally:
             application.state.rag_service=None
+            application.state.query_cache.clear()
             logger.info("Application lifespan ended")
     application=FastAPI(
         title=APP_NAME,
@@ -61,6 +64,9 @@ def create_app(
     )
     application.state.rag_service=None
     application.state.api_settings=settings
+    application.state.query_cache=TTLCache(
+    max_entries=settings.cache_max_entries,
+    ttl_seconds=settings.cache_ttl_seconds)
     application.add_middleware(RequestIDMiddleware)
     application.add_middleware(ProcessTimeMiddleware)
     register_exception_handlers(application)

@@ -10,6 +10,7 @@ from app.api.application import create_app
 from app.api.config import APISettings
 from app.api.schemas import QueryResponse
 from app.api.response_metadata import ResponseMetadata
+from app.generation.exceptions import GenerationError
 @pytest.fixture
 def request_id():
     return str(uuid4())
@@ -311,3 +312,187 @@ def test_invalid_request_does_not_call_service(
     assert response.status_code==422
     assert response.headers.get("X-Request-ID")
     service.ask.assert_not_called()
+@pytest.fixture
+def cached_client(service):
+    @asynccontextmanager
+    async def service_factory():
+        yield service
+    settings=APISettings(
+        _env_file=None,
+        max_query_chars=4000,
+        max_top_k=50,
+        default_top_k=10,
+        max_source_chars=2048,
+        cache_enabled=True,
+        cache_max_entries=10,
+        cache_ttl_seconds=60,
+        cache_namespace="test-corpus"
+    )
+    application=create_app(
+        service_factory=service_factory,
+        api_settings=settings
+    )
+    with TestClient(application) as client:
+        yield client
+def test_api_cache_miss(cached_client,service):
+    response=cached_client.post(
+        "/api/v1/query",
+        json={"query":"Explain Python"}
+    )
+    assert response.status_code==200
+    assert response.headers["X-Cache"]=="MISS"
+    service.ask.assert_called_once()
+def test_api_cache_hit(cached_client,service):
+    payload={"query":"Explain Python"}
+    first=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    second=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    assert first.status_code==200
+    assert second.status_code==200
+    assert first.headers["X-Cache"]=="MISS"
+    assert second.headers["X-Cache"]=="HIT"
+    assert first.json()["answer"]==second.json()["answer"]
+    assert first.json()["citations"]==second.json()["citations"]
+    service.ask.assert_called_once()
+def test_cached_response_has_fresh_metadata(cached_client):
+    payload={"query":"Explain Python"}
+    first=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    second=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    assert second.headers["X-Cache"]=="HIT"
+    assert first.json()["metadata"]["request_id"]!=second.json()["metadata"]["request_id"]
+    assert second.json()["metadata"]["request_id"]==second.headers["X-Request-ID"]
+def test_different_top_k_cache_miss(
+    cached_client,
+    service
+):
+    first=cached_client.post(
+        "/api/v1/query",
+        json={"query":"Explain Python","top_k":5}
+    )
+    second=cached_client.post(
+        "/api/v1/query",
+        json={"query":"Explain Python","top_k":10}
+    )
+    assert first.headers["X-Cache"]=="MISS"
+    assert second.headers["X-Cache"]=="MISS"
+    assert service.ask.call_count==2
+def test_default_top_k_cache_equivalence(
+    cached_client,
+    service
+):
+    first=cached_client.post(
+        "/api/v1/query",
+        json={"query":"Explain Python"}
+    )
+    second=cached_client.post(
+        "/api/v1/query",
+        json={"query":"Explain Python","top_k":10}
+    )
+    assert first.headers["X-Cache"]=="MISS"
+    assert second.headers["X-Cache"]=="HIT"
+    service.ask.assert_called_once()
+def test_source_filter_cache_isolation(
+    cached_client,
+    service
+):
+    first=cached_client.post(
+        "/api/v1/query",
+        json={"query":"Explain Python","source":"python.html"}
+    )
+    second=cached_client.post(
+        "/api/v1/query",
+        json={"query":"Explain Python","source":"other.html"}
+    )
+    assert first.headers["X-Cache"]=="MISS"
+    assert second.headers["X-Cache"]=="MISS"
+    assert service.ask.call_count==2
+def test_insufficient_evidence_is_not_cached(
+    cached_client,
+    service,
+    rag_response
+):
+    rag_response.status="insufficient_evidence"
+    rag_response.citations=[]
+    rag_response.answer="Insufficient evidence"
+    payload={"query":"How to cook biryani?"}
+    first=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    second=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    assert first.status_code==200
+    assert second.status_code==200
+    assert first.headers["X-Cache"]=="MISS"
+    assert second.headers["X-Cache"]=="MISS"
+    assert service.ask.call_count==2
+def test_failed_generation_is_not_cached(
+    cached_client,
+    service
+):
+    service.ask.side_effect=GenerationError(
+        "Temporary provider failure"
+    )
+    payload={"query":"Explain Python"}
+    first=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    second=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    assert first.status_code==502
+    assert second.status_code==502
+    assert service.ask.call_count==2
+def test_cached_api_rejects_invalid_requests(
+    cached_client,
+    service
+):
+    response=cached_client.post(
+        "/api/v1/query",
+        json={"query":"","top_k":5}
+    )
+    assert response.status_code==422
+    service.ask.assert_not_called()
+def test_api_cache_statistics(cached_client):
+    payload={"query":"Explain Python"}
+    cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    stats=cached_client.app.state.query_cache.get_stats()
+    assert stats.hits==1
+    assert stats.misses==1
+    assert stats.size==1
+    assert stats.hit_rate==pytest.approx(0.5)
+def test_api_cache_disabled(client,service):
+    payload={"query":"Explain Python"}
+    first=client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    second=client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    assert first.headers["X-Cache"]=="BYPASS"
+    assert second.headers["X-Cache"]=="BYPASS"
+    assert service.ask.call_count==2

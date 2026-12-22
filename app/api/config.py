@@ -35,6 +35,22 @@ class APISettings(BaseSettings):
         ge=1,
         le=MAX_SOURCE_CHARS
     )
+    cache_enabled:bool=False
+    cache_max_entries:int=Field(
+        default=256,
+        ge=1,
+        le=10000
+    )
+    cache_ttl_seconds:int=Field(
+        default=900,
+        ge=1,
+        le=86400
+    )
+    cache_namespace:str=Field(
+        default="technical_documentation_v2",
+        min_length=1,
+        max_length=256
+    )
     @model_validator(mode="after")
     def validate_top_k_configuration(self)->Self:
         if self.default_top_k>self.max_top_k:
