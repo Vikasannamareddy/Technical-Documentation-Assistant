@@ -1,6 +1,7 @@
 import logging
 import math
 from typing import Any,Iterable
+from app.core.observability import record_relevance_decision
 logger=logging.getLogger(__name__)
 def best_semantic_score(
     documents:Iterable[Any]
@@ -58,6 +59,7 @@ class SemanticRelevanceGate:
             score is not None
             and score>=self.min_score
         )
+        record_relevance_decision(accepted)
         logger.info(
             "Relevance gate | score=%s | threshold=%.6f | accepted=%s",
             score,

@@ -14,6 +14,7 @@ from app.context.prompt_builder import PromptBuilder
 from app.generation.groq_client import GroqLLMClient
 from app.generation.answer_generator import AnswerGenerator
 from app.services.rag_service import RAGService
+from contextvars import copy_context
 from app.core.config import get_settings
 logger=logging.getLogger(__name__)
 class ManagedRAGService:
@@ -25,7 +26,9 @@ class ManagedRAGService:
         self._service=service
         self._executor=executor
     def ask(self,*args,**kwargs):
+        context=copy_context()
         future=self._executor.submit(
+            context.run,
             self._service.ask,
             *args,
             **kwargs

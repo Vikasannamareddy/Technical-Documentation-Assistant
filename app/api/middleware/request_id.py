@@ -4,6 +4,7 @@ from fastapi import Request
 from fastapi.responses import PlainTextResponse
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp,Scope,Receive,Send,Message
+from app.core.observability import request_id_context
 from app.api.middleware.process_time import (
     PROCESS_TIME_HEADER,
     format_process_time
@@ -27,15 +28,10 @@ class RequestIDMiddleware:
             )
             return
         request_id=str(uuid4())
-        state=scope.setdefault(
-            "state",
-            {}
-        )
+        state=scope.setdefault("state",{})
         state["request_id"]=request_id
-        logger.info(
-            "HTTP request received | request_id=%s | method=%s",
-            request_id,
-            scope["method"]
+        context_token=request_id_context.set(
+            request_id
         )
         async def send_with_request_id(
             message:Message
@@ -46,16 +42,26 @@ class RequestIDMiddleware:
                 )
                 headers[REQUEST_ID_HEADER]=request_id
                 logger.info(
-                    "HTTP response started | request_id=%s | status_code=%d",
+                    "HTTP response | request_id=%s | status_code=%d",
                     request_id,
                     message["status"]
                 )
             await send(message)
-        await self.app(
-            scope,
-            receive,
-            send_with_request_id
-        )
+        try:
+            logger.info(
+                "HTTP request started | request_id=%s | method=%s",
+                request_id,
+                scope["method"]
+            )
+            await self.app(
+                scope,
+                receive,
+                send_with_request_id
+            )
+        finally:
+            request_id_context.reset(
+                context_token
+            )
 async def internal_server_error(
     request:Request,
     exc:Exception

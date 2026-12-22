@@ -95,6 +95,7 @@ def query(
         settings
     )
     cache=http_request.app.state.query_cache
+    metrics=http_request.app.state.metrics
     cache_status="BYPASS"
     cache_key=None
     result_response=None
@@ -111,7 +112,9 @@ def query(
             if result_response is not None
             else "MISS"
         )
+    metrics.observe_cache(cache_status)
     if result_response is None:
+        metrics.pipeline_executions.inc()
         try:
             result=service.ask(
                 query=request.query,
@@ -150,5 +153,9 @@ def query(
         cache_status,
         final_response.status,
         len(final_response.citations)
+    )
+    metrics.record_query(
+    response=final_response,
+    cache_status=cache_status
     )
     return final_response

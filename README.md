@@ -613,3 +613,44 @@ python -m scripts.test_api_integration --all
 - Citation ID validation alone does not establish answer faithfulness.
 - Out-of-domain detection requires further calibration.
 - Authentication, rate limiting and deployment hardening remain planned.
+
+## Observability and Monitoring
+
+The application implements structured JSON logging, request
+correlation and Prometheus-compatible monitoring.
+
+### Monitoring Features
+
+- Unique request ID tracking
+- Context propagation across worker threads
+- HTTP request counts and response status metrics
+- HTTP processing latency histograms
+- Cache hit and miss counters
+- RAG pipeline execution counters
+- Semantic relevance gate decisions
+- Retrieval and LLM latency histograms
+- Reported LLM generation attempts and token consumption
+- Answered and insufficient-evidence response counters
+
+### Metrics Endpoint
+
+GET /metrics
+
+Access metrics locally at:
+
+http://127.0.0.1:8000/metrics
+
+### Testing
+
+```bash
+python -m pytest tests/test_observability.py -v
+```
+
+### Limitations
+
+- Metrics are maintained per application process.
+- Metrics reset when the process restarts.
+- Cached responses do not contribute additional token usage.
+- Failed provider requests may have unreported token usage.
+- Persistent Prometheus and Grafana infrastructure is not yet deployed.
+- The metrics endpoint should remain private.

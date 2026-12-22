@@ -6,9 +6,11 @@ from app.api.config import APISettings
 from app.api.middleware.request_id import RequestIDMiddleware
 from app.api.middleware.process_time import ProcessTimeMiddleware
 from app.api.error_handlers import register_exception_handlers
+from app.api.query_cache import TTLCache
+from app.api.metrics import APIMetrics,MetricsMiddleware
+from app.api.metrics import router as metrics_router
 from app.api.routes.health import router as health_router
 from app.api.routes.query import router as query_router
-from app.api.query_cache import TTLCache
 logger=logging.getLogger(__name__)
 ServiceFactory=Callable[[],AsyncContextManager[Any]]
 APP_NAME="Technical Documentation Assistant"
@@ -65,10 +67,20 @@ def create_app(
     application.state.rag_service=None
     application.state.api_settings=settings
     application.state.query_cache=TTLCache(
-    max_entries=settings.cache_max_entries,
-    ttl_seconds=settings.cache_ttl_seconds)
-    application.add_middleware(RequestIDMiddleware)
-    application.add_middleware(ProcessTimeMiddleware)
+        max_entries=settings.cache_max_entries,
+        ttl_seconds=settings.cache_ttl_seconds
+    )
+    application.state.metrics=APIMetrics()
+    application.add_middleware(
+        RequestIDMiddleware
+    )
+    application.add_middleware(
+        ProcessTimeMiddleware
+    )
+    application.add_middleware(
+        MetricsMiddleware,
+        metrics=application.state.metrics
+    )
     register_exception_handlers(application)
     @application.get("/",tags=["System"])
     async def root()->dict[str,str]:
@@ -79,4 +91,5 @@ def create_app(
         }
     application.include_router(health_router)
     application.include_router(query_router)
+    application.include_router(metrics_router)
     return application

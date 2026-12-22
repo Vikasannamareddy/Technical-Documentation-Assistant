@@ -176,10 +176,16 @@ async def unexpected_exception_handler(
     exc:Exception
 )->JSONResponse:
     logger.error(
-        "Unexpected API error | request_id=%s | error_type=%s",
-        getattr(request.state,"request_id","unknown"),
-        type(exc).__name__
-    )
+    "Unexpected API error | request_id=%s | error_type=%s",
+    getattr(request.state,"request_id","unknown"),
+    type(exc).__name__,
+    extra={
+        "request_id":getattr(
+            request.state,
+            "request_id",
+            None
+        )
+    })
     return build_error_response(
         request=request,
         status_code=500,

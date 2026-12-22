@@ -496,3 +496,112 @@ def test_api_cache_disabled(client,service):
     assert first.headers["X-Cache"]=="BYPASS"
     assert second.headers["X-Cache"]=="BYPASS"
     assert service.ask.call_count==2
+def test_metrics_endpoint(client):
+    response=client.get("/metrics")
+    assert response.status_code==200
+    assert "rag_pipeline_executions_total" in response.text
+    assert "rag_llm_reported_attempts_total" in response.text
+def test_metrics_http_requests(client):
+    client.get("/health")
+    metrics=client.app.state.metrics
+    assert metrics.registry.get_sample_value(
+        "rag_http_requests_total",
+        {
+            "method":"GET",
+            "route":"/health",
+            "status":"200"
+        }
+    )==1
+def test_metrics_excludes_scrapes(client):
+    client.get("/metrics")
+    client.get("/metrics")
+    metrics=client.app.state.metrics
+    assert metrics.registry.get_sample_value(
+        "rag_http_requests_total",
+        {
+            "method":"GET",
+            "route":"other",
+            "status":"200"
+        }
+    ) is None
+def test_metrics_validation_errors(client):
+    response=client.post(
+        "/api/v1/query",
+        json={"query":""}
+    )
+    assert response.status_code==422
+    metrics=client.app.state.metrics
+    assert metrics.registry.get_sample_value(
+        "rag_http_requests_total",
+        {
+            "method":"POST",
+            "route":"/api/v1/query",
+            "status":"422"
+        }
+    )==1
+def test_metrics_cache_avoids_double_counting(
+    cached_client,
+    service
+):
+    payload={"query":"Explain Python"}
+    first=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    second=cached_client.post(
+        "/api/v1/query",
+        json=payload
+    )
+    assert first.status_code==200
+    assert second.status_code==200
+    assert first.headers["X-Cache"]=="MISS"
+    assert second.headers["X-Cache"]=="HIT"
+    registry=cached_client.app.state.metrics.registry
+    assert registry.get_sample_value(
+        "rag_pipeline_executions_total"
+    )==1
+    assert registry.get_sample_value(
+        "rag_cache_lookups_total",
+        {"status":"HIT"}
+    )==1
+    assert registry.get_sample_value(
+        "rag_cache_lookups_total",
+        {"status":"MISS"}
+    )==1
+    assert registry.get_sample_value(
+        "rag_llm_reported_tokens_total",
+        {"kind":"total"}
+    )==150
+    assert registry.get_sample_value(
+        "rag_llm_completed_requests_total"
+    )==1
+    assert registry.get_sample_value(
+        "rag_query_responses_total",
+        {"status":"answered"}
+    )==2
+    service.ask.assert_called_once()
+def test_metrics_internal_server_error(
+    application,
+    service
+):
+    service.ask.side_effect=RuntimeError(
+        "Unexpected failure"
+    )
+    with TestClient(
+        application,
+        raise_server_exceptions=False
+    ) as client:
+        response=client.post(
+            "/api/v1/query",
+            json={"query":"Explain Python"}
+        )
+        assert response.status_code==500
+        registry=client.app.state.metrics.registry
+        assert registry.get_sample_value(
+            "rag_http_requests_total",
+            {
+                "method":"POST",
+                "route":"/api/v1/query",
+                "status":"500"
+            }
+        )==1
