@@ -91,6 +91,9 @@ class Settings(BaseSettings):
     GROQ_TEMPERATURE:float=0.1
     GENERATION_REQUIRE_CITATIONS:bool=True
     GENERATION_MAX_REPAIR_ATTEMPTS:int=1
+
+    RELEVANCE_GATE_ENABLED:bool=False
+    RELEVANCE_GATE_MIN_SCORE:float|None=None
     # Retrieval settings
     RETRIEVAL_TOP_K: int = Field(default=5, gt=0)
     model_config = SettingsConfigDict(

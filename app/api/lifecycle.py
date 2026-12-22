@@ -1,18 +1,20 @@
-from app.embeddings.embedder import LocalEmbedder
-from app.vector_store.qdrant_store import QdrantVectorStore
-from app.retrieval.semantic_retriever import SemanticRetriever
-from app.retrieval.bm25_retriever import BM25Retriever
-from app.retrieval.hybrid_retriever import HybridRetriever
-from app.context.context_pipeline import ContextPipeline
-from app.context.prompt_builder import PromptBuilder
-from app.generation.groq_client import GroqLLMClient
-from app.generation.answer_generator import AnswerGenerator
-from app.services.rag_service import RAGService
 import asyncio
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack,asynccontextmanager
 from typing import Any,Callable
+from app.embeddings.embedder import LocalEmbedder
+from app.vector_store.qdrant_store import QdrantVectorStore
+from app.retrieval.semantic_retriever import SemanticRetriever
+from app.retrieval.bm25_retriever import BM25Retriever
+from app.retrieval.hybrid_retriever import HybridRetriever
+from app.retrieval.relevance_gate import SemanticRelevanceGate
+from app.context.context_pipeline import ContextPipeline
+from app.context.prompt_builder import PromptBuilder
+from app.generation.groq_client import GroqLLMClient
+from app.generation.answer_generator import AnswerGenerator
+from app.services.rag_service import RAGService
+from app.core.config import get_settings
 logger=logging.getLogger(__name__)
 class ManagedRAGService:
     def __init__(
@@ -30,6 +32,7 @@ class ManagedRAGService:
         )
         return future.result()
 def build_rag_service(resources:ExitStack):
+    settings=get_settings()
     logger.info("Initializing embedding model")
     embedder=LocalEmbedder()
     logger.info("Connecting to Qdrant")
@@ -64,11 +67,31 @@ def build_rag_service(resources:ExitStack):
         semantic_retriever=semantic,
         bm25_retriever=bm25
     )
+    selected_retriever=hybrid
+    if settings.RELEVANCE_GATE_ENABLED:
+        if settings.RELEVANCE_GATE_MIN_SCORE is None:
+            raise RuntimeError(
+                "Relevance gate requires a calibrated minimum score"
+            )
+        logger.info(
+            "Initializing semantic relevance gate | threshold=%.6f",
+            settings.RELEVANCE_GATE_MIN_SCORE
+        )
+        selected_retriever=SemanticRelevanceGate(
+            semantic_retriever=semantic,
+            hybrid_retriever=hybrid,
+            min_score=settings.RELEVANCE_GATE_MIN_SCORE
+        )
+        logger.info("Semantic relevance gate enabled")
+    else:
+        logger.info(
+            "Semantic relevance gate disabled; using hybrid retrieval"
+        )
     logger.info("Initializing prompt builder")
     prompt_builder=PromptBuilder()
     logger.info("Initializing context pipeline")
     pipeline=ContextPipeline(
-        retriever=hybrid,
+        retriever=selected_retriever,
         prompt_builder=prompt_builder,
         default_top_k=10,
         max_top_k=50
