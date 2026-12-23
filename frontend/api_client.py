@@ -14,14 +14,16 @@ class QueryResult:
     cache_status:str
 class RAGAPIClient:
     def __init__(
-        self,
-        base_url:str="http://127.0.0.1:8000",
-        timeout:float=120.0,
-        transport:httpx.BaseTransport|None=None
+    self,
+    base_url:str="http://127.0.0.1:8000",
+    timeout:float=120.0,
+    transport:httpx.BaseTransport|None=None,
+    access_key:str|None=None
     ):
         self.base_url=base_url.rstrip("/")
         self.timeout=timeout
         self.transport=transport
+        self._access_key=access_key
     def ask(
         self,
         query:str,
@@ -34,11 +36,16 @@ class RAGAPIClient:
             if type(top_k) is not int or not 1<=top_k<=50:
                 raise ValueError("top_k must be between 1 and 50")
             payload["top_k"]=top_k
+        headers={}
+        if self._access_key:
+            headers["Authorization"]=f"Bearer {self._access_key}"
         try:
             with httpx.Client(
                 base_url=self.base_url,
                 timeout=self.timeout,
-                transport=self.transport
+                transport=self.transport,
+                headers=headers,
+                follow_redirects=False
             ) as client:
                 response=client.post(
                     "/api/v1/query",

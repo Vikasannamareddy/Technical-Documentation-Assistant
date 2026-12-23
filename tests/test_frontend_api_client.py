@@ -165,3 +165,15 @@ def test_invalid_top_k(top_k):
     client=RAGAPIClient()
     with pytest.raises(ValueError):
         client.ask("Python functions",top_k=top_k)
+def test_access_key_header():
+    def handler(request):
+        assert request.headers["Authorization"]=="Bearer test-key"
+        return httpx.Response(
+            200,
+            json=create_response()
+        )
+    client=RAGAPIClient(
+        transport=httpx.MockTransport(handler),
+        access_key="test-key"
+    )
+    assert client.ask("Python functions").status=="answered"

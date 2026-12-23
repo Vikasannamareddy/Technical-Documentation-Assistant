@@ -1,7 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 from typing import Any,AsyncContextManager,Callable
-from fastapi import FastAPI
+from fastapi import FastAPI,Depends
 from app.api.config import APISettings
 from app.api.middleware.request_id import RequestIDMiddleware
 from app.api.middleware.process_time import ProcessTimeMiddleware
@@ -11,6 +11,10 @@ from app.api.metrics import APIMetrics,MetricsMiddleware
 from app.api.metrics import router as metrics_router
 from app.api.routes.health import router as health_router
 from app.api.routes.query import router as query_router
+from app.api.security import (
+    QuerySecurity,
+    enforce_query_security
+)
 logger=logging.getLogger(__name__)
 ServiceFactory=Callable[[],AsyncContextManager[Any]]
 APP_NAME="Technical Documentation Assistant"
@@ -71,6 +75,7 @@ def create_app(
         ttl_seconds=settings.cache_ttl_seconds
     )
     application.state.metrics=APIMetrics()
+    application.state.query_security=QuerySecurity.from_environment()
     application.add_middleware(
         RequestIDMiddleware
     )
@@ -90,6 +95,11 @@ def create_app(
             "documentation":"/docs"
         }
     application.include_router(health_router)
-    application.include_router(query_router)
+    application.include_router(
+        query_router,
+        dependencies=[
+            Depends(enforce_query_security)
+        ]
+    )
     application.include_router(metrics_router)
     return application

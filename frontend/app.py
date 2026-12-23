@@ -317,7 +317,8 @@ def submit_question(query,settings):
                 "Retrieving documentation and generating answer..."
             ):
                 client=RAGAPIClient(
-                    base_url=API_BASE_URL
+                    base_url=API_BASE_URL,
+                    access_key=os.getenv("RAG_API_ACCESS_KEY")
                 )
                 result=client.ask(
                     query=query,
