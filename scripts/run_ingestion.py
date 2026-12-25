@@ -79,7 +79,10 @@ def print_report(report):
     print("="*75)
 def main():
     args=parse_arguments()
-    logging.basicConfig(level=logging.INFO,format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+    )
     os.environ["QDRANT_COLLECTION_NAME"]=args.collection
     get_settings.cache_clear()
     settings=get_settings()
@@ -126,7 +129,9 @@ def main():
         print("All selected sources ingested successfully.")
         return 0
     finally:
-        vector_store.close()
-        get_settings.cache_clear()
+        try:
+            vector_store.close()
+        finally:
+            get_settings.cache_clear()
 if __name__=="__main__":
     raise SystemExit(main())

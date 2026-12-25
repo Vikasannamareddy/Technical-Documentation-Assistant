@@ -183,7 +183,7 @@ def validate_collection(vector_store,settings):
     print("="*75)
     print("VALIDATION RESULT")
     print("="*75)
-    if duplicate_chunks:
+    if duplicate_chunks>0:
         print(f"WARNING: Found {duplicate_chunks} repeated chunks within sources")
         print("Review repeated content before deciding whether to remove it")
     if errors:
@@ -198,16 +198,20 @@ def validate_collection(vector_store,settings):
     return not errors
 def main():
     args=parse_arguments()
-    logging.basicConfig(level=logging.INFO,format="%(asctime)s | %(levelname)s | %(message)s")
     os.environ["QDRANT_COLLECTION_NAME"]=args.collection
     get_settings.cache_clear()
     settings=get_settings()
     vector_store=QdrantVectorStore()
     try:
-        success=validate_collection(vector_store,settings)
+        success=validate_collection(
+            vector_store,
+            settings
+        )
         return 0 if success else 1
     finally:
-        vector_store.close()
-        get_settings.cache_clear()
+        try:
+            vector_store.close()
+        finally:
+            get_settings.cache_clear()
 if __name__=="__main__":
     raise SystemExit(main())
