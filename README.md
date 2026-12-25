@@ -1,656 +1,340 @@
-# Technical Documentation Assistant using RAG
+A production-oriented Retrieval-Augmented Generation (RAG) application that answers questions about Python and FastAPI using official technical documentation, with source citations and explicit abstention when evidence is insufficient.
 
-An AI-powered technical documentation assistant built using Retrieval-Augmented Generation (RAG).
+The project implements an end-to-end AI engineering workflow: ingestion, embedding, hybrid retrieval, ranking, context construction, LLM generation, evaluation, API serving, caching, observability, security, and automated testing. It is designed to run natively on a CPU without requiring Docker for the application.
 
-The system will allow users to ask questions about technical documentation and receive grounded answers based on the provided documents, along with relevant source citations.
-
-## Project Status
-
-🚧 Under Development
-
-## Planned Features
-
-- Technical document ingestion
-- Document parsing and text extraction
-- Text cleaning and chunking
-- Embedding generation
-- Vector database
-- Semantic search
-- Retrieval-Augmented Generation
-- Source citations
-- FastAPI backend
-- Streamlit interface
-- RAG evaluation
-- Logging and error handling
-- Automated tests
-- Docker support
-
-## Architecture
-
-```text
-Technical Documents
-        ↓
-Document Ingestion
-        ↓
-Text Cleaning
-        ↓
-Chunking
-        ↓
-Embeddings
-        ↓
-Vector Database
-        ↓
-Retriever
-        ↓
-Relevant Context
-        ↓
-LLM
-        ↓
-Grounded Answer
-        ↓
-Source Citations
-
-
-## Lexical Retrieval with BM25
-The system implements a custom BM25 lexical retrieval engine alongside
-dense semantic retrieval using MiniLM embeddings and Qdrant.
-
-### Features
-- Custom technical documentation tokenizer.
-- CamelCase, snake_case and acronym decomposition.
-- Preservation of complete technical identifiers.
-- Inverted index with term-frequency posting lists.
-- Precomputed inverse document frequency scores.
-- Configurable term-frequency saturation and document-length normalization.
-- Heap-based Top-K document ranking.
-- Deterministic ranking for equal scores.
-- Source, framework and topic metadata filtering.
-- Paginated Qdrant corpus extraction without loading vectors.
-- Fingerprint-based corpus consistency validation.
-- Reusable in-memory index with explicit refresh support.
-
-### BM25 Configuration
-
-| Parameter | Default | Description |
-|---|---:|---|
-| BM25_K1 | 1.2 | Term frequency saturation |
-| BM25_B | 0.75 | Document length normalization |
-| BM25_TOP_K | 5 | Default retrieval result count |
-| BM25_SCROLL_BATCH_SIZE | 100 | Qdrant pagination batch size |
-| BM25_EXPAND_IDENTIFIERS | true | Technical identifier expansion |
-
-### Retrieval Architecture
-Qdrant acts as the primary documentation store.
-The BM25 corpus loader extracts existing document content and metadata,
-preserving the original chunk identifiers.
-
-Semantic retrieval and BM25 retrieval return a common RetrievedDocument
-format, enabling deduplication and future hybrid rank fusion.
-
-### Technical Tokenization
-
-Example input:
-
-    HTTPException(status_code=404)
-
-Generated tokens:
-
-    httpexception, http, exception, status_code, status, code, 404
-
-This approach supports both complete identifier matching and
-component-level keyword matching.
-
-### Validation
-
-Run tokenizer validation:
-
-    python -m scripts.test_tokenizer
-
-Run BM25 algorithm validation:
-
-    python -m scripts.test_bm25_index
-
-Run actual corpus integration validation:
-
-    python -m scripts.test_bm25_retrieval
-
-Compare semantic and lexical retrieval:
-
-    python -m scripts.compare_retrievers --top-k 5
-
-Run lexical retrieval unit tests:
-
-    python -m pytest tests/test_tokenizer.py tests/test_bm25_index.py tests/test_corpus_loader.py tests/test_bm25_retriever.py tests/test_pool_merger.py -v
-
-### Retrieval Evaluation
-BM25 candidates are merged into the existing semantic and topic-based
-candidate pool using stable chunk identifiers.
-
-Existing human relevance annotations are preserved during expansion.
-Method-specific scores and ranking positions are stored separately.
-
-Expand the candidate pool:
-
-    python -m scripts.expand_bm25_candidates --top-k 5 --dry-run
-    python -m scripts.expand_bm25_candidates --top-k 5
-
-Inspect annotation progress:
-
-    python -m scripts.inspect_annotations
-
-Final retrieval comparisons will use a shared human-annotated candidate
-pool containing semantic, lexical and hybrid retrieval results.
-
-### Verified Tokenizer Results
-
-| Metric | Result |
-|---|---:|
-| Unit tests passed | 33 |
-| Failed tests | 0 |
-| Statement coverage | 100% |
-
-### Current Limitations
-- The BM25 index is maintained in memory.
-- Corpus changes require an explicit index refresh.
-- Concurrent index refresh is not yet thread-safe.
-- Fingerprint validation requires corpus traversal.
-- Tokenization is primarily optimized for English technical documentation.
-- BM25 scores are not directly comparable with cosine similarity scores.
-- Final comparative retrieval metrics require complete relevance judgments.
-
-
-## Retrieval System Architecture
-
+Features · Architecture · Quick start · API · Benchmarks · Testing
+Project highlights
+Metric	Observed result
+Indexed documentation chunks	744
+Passing local automated tests	2,258
+Local statement coverage	94%
+Answer-status accuracy at top-k 20	100% (12/12 queries)
+Out-of-domain abstention in answer evaluation	100% (4/4 queries)
+Peak cached throughput	194.70 requests/sec
+Paired cold-to-warm latency comparison	1,179.89 ms → 9.61 ms
+Observed cache latency reduction	99.19%
+Successful measured load-test requests	601/601
+GitHub Actions workflow	Successful on Linux
+These are local development and benchmark results, not production service-level guarantees. See benchmark methodology and limitations. The test count and coverage badges are static snapshots; the CI badge reflects the latest workflow status.
+Features
+- Documentation ingestion: Fetches, cleans, chunks, embeds, and stores Python and FastAPI documentation with source metadata.
+- Hybrid retrieval: Combines dense semantic search in Qdrant and a custom BM25 lexical index using Reciprocal Rank Fusion (RRF).
+- Technical tokenizer: Preserves programming identifiers and expands snake_case, camelCase, acronyms, and alphanumeric terms.
+- Optional cross-encoder reranking: Supports a second-stage neural reranker; evaluated independently rather than enabled unconditionally.
+- Relevance gating: Rejects likely out-of-domain questions before expensive LLM generation when the calibrated gate is enabled.
+- Token-aware context assembly: Filters exact and near-duplicate chunks, applies document and token limits, and produces citation-labelled evidence.
+- Grounded generation: Uses Groq for LLM inference, with structured prompts, citation validation, bounded citation repair, and insufficient-evidence responses.
+- REST API and frontend: FastAPI endpoints, OpenAPI documentation, and a Streamlit interface with source citations and request diagnostics.
+- TTL response cache: Avoids repeated retrieval and generation for eligible matching requests.
+- Observability: Request IDs, processing time, structured logging, Prometheus metrics, and health/readiness checks.
+- Security controls: Optional bearer-key authentication, sliding-window rate limiting, request validation, and prompt-injection defenses.
+- Evaluation and CI: Retrieval and answer-quality evaluation scripts, concurrent API load testing, pytest, coverage reports, and GitHub Actions.
+Architecture
 ```mermaid
 flowchart TD
-    A[Python and FastAPI Documentation] --> B[Document Ingestion]
-    B --> C[Token-aware Chunking]
-    C --> D[MiniLM Embeddings]
-    D --> E[(Qdrant Vector Database)]
-    Q[User Query] --> F[Semantic Retriever]
-    Q --> G[Technical Tokenizer]
-    F --> H[Query Embedding]
-    H --> E
-    E --> I[Semantic Results]
-    E --> J[Qdrant Corpus Loader]
-    J --> K[BM25 Inverted Index]
-    G --> K
-    K --> L[BM25 Results]
-    I --> M[Common RetrievedDocument Format]
-    L --> M
-    M --> N[Retrieval Evaluation]
-    N --> O[Human Relevance Judgments]
-    N --> P[Ranking Metrics]
+    subgraph Offline["Offline documentation ingestion"]
+        A["Python and FastAPI documentation"] --> B["Load and clean"]
+        B --> C["Chunk and attach metadata"]
+        C --> D["Local sentence embeddings"]
+        D --> E[("Qdrant vector store")]
+        E --> F["Build BM25 lexical index"]
+    end
+    subgraph Online["Online question answering"]
+        U["Streamlit UI or API client"] --> API["FastAPI"]
+        API --> S["Authentication, rate limits and validation"]
+        S --> K{"TTL cache hit?"}
+        K -->|Yes| R["API response"]
+        K -->|No| G{"Semantic relevance gate"}
+        G -->|Insufficient| X["Insufficient evidence"]
+        G -->|Relevant| H["Hybrid retrieval"]
+        E --> H
+        F --> H
+        H --> I["Reciprocal Rank Fusion"]
+        I --> O["Optional cross-encoder reranking"]
+        O --> J["Context filtering and token budgeting"]
+        J --> P["Citation-labelled prompt"]
+        P --> L["Groq LLM"]
+        L --> V["Citation validation and bounded repair"]
+        V --> T["Cache eligible answer"]
+        T --> R
+        X --> R
+    end
+    API -.-> M["Logs, request IDs and Prometheus metrics"]
 ```
-## Cross-Encoder Reranking
+The offline pipeline prepares the knowledge base; the online pipeline answers questions without re-ingesting the corpus. Optional modules can be selected based on measured quality, latency, and deployment constraints. The calibrated semantic gate and hybrid retrieval are the evaluated serving approach; cross-encoder reranking is an available experimental alternative.
+Retrieval and generation flow
+1. Validate the query and its optional retrieval settings.
+2. Check the response cache using the effective query parameters.
+3. If enabled, use the semantic relevance gate to reject queries unlikely to be covered by the corpus.
+4. Retrieve semantic and BM25 candidates and combine their ranks with RRF.
+5. Optionally rerank candidates with a cross-encoder.
+6. Remove redundant or unsuitable evidence, respect the document and token budgets, and assign source IDs.
+7. Send a grounded prompt to the Groq model.
+8. Validate cited source IDs and attempt bounded repair where appropriate.
+9. Return the answer or an explicit insufficient-evidence result, source metadata, and diagnostics.
+For RRF, each document receives a score based on the reciprocal of its rank in the input result lists. This avoids directly comparing BM25 and vector-similarity scores, which use different scales.
+Technology stack
+Layer	Technology
+Language	Python 3.11
+API	FastAPI, Uvicorn, Pydantic
+Interface	Streamlit
+Embeddings	Sentence Transformers, sentence-transformers/all-MiniLM-L6-v2 (384 dimensions)
+Vector database	Qdrant
+Lexical search	Custom BM25 and technical tokenizer
+Rank fusion	Reciprocal Rank Fusion (RRF)
+Optional reranking	cross-encoder/ms-marco-MiniLM-L6-v2
+Answer generation	Groq, evaluated with openai/gpt-oss-20b
+Token budgeting	tiktoken
+Metrics	Prometheus client
+Testing	pytest, pytest-cov
+Continuous integration	GitHub Actions
+Model downloads and provider availability are external dependencies; model selection is configurable.
+Repository layout
+Technical-Documentation-Assistant/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── app/
+│   ├── api/             # API routing, lifecycle, security, cache, metrics
+│   ├── context/         # Filtering, token budgeting, prompts, context pipeline
+│   ├── core/            # Configuration and observability
+│   ├── embeddings/      # Local embedding model and document embedding
+│   ├── evaluation/      # Retrieval and answer evaluation
+│   ├── generation/      # Groq client, answer generation and citation validation
+│   ├── ingestion/       # Loading, cleaning, chunking and ingestion pipeline
+│   ├── retrieval/       # Semantic, BM25, hybrid retrieval and reranking
+│   ├── services/        # End-to-end RAG orchestration
+│   ├── vector_store/    # Qdrant integration
+│   └── main.py          # FastAPI application entry point
+├── frontend/            # Streamlit UI, API client and presentation helpers
+├── scripts/             # Integration checks and benchmark utilities
+├── tests/               # Automated regression tests
+├── data/
+│   ├── evaluation/      # Candidate pools, annotations and evaluation datasets
+│   └── processed/       # Generated reports and processed data
+├── docs/                # Project documentation
+├── .env.example         # Environment configuration template
+├── .gitignore
+├── requirements.txt
+├── requirements-frontend.txt
+├── requirements-dev.txt
+└── README.md
+Generated reports, local environment files, and database contents may not be present in a fresh clone.
+Quick start
+Prerequisites
+- Python 3.11 and Git.
+- A reachable Qdrant instance with compatible vector configuration.
+- A Groq API key for live answer generation.
+- Internet access for first-time model/tokenizer downloads and external API calls.
+The following instructions use Windows PowerShell. The Python code and test workflow also run on Linux. Qdrant may be provided by a standalone installation or a managed instance; its availability is separate from starting FastAPI.
+1. Clone the repository and create a virtual environment
+git clone https://github.com/Vikasannamareddy/Technical-Documentation-Assistant.git
+cd Technical-Documentation-Assistant
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+On Linux or macOS, use python3.11 -m venv .venv and source .venv/bin/activate.
+2. Install dependencies
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt -r requirements-frontend.txt -r requirements-dev.txt
+python -m pip check
+The backend, frontend, and development requirements are kept separate. Install all three for local development and test execution.
+3. Configure the application
+Create a local environment file from the template if one does not already exist:
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+Edit the environment file using your own configuration. Never commit real credentials.
 
-The retrieval pipeline supports optional cross-encoder reranking using `cross-encoder/ms-marco-MiniLM-L6-v2`.
+The following are example values from the evaluated configuration, not a substitute for the repository's complete configuration template.
+GROQ_API_KEY=your_groq_api_key_here
+QDRANT_COLLECTION_NAME=technical_documentation_v2
+RELEVANCE_GATE_ENABLED=true
+RELEVANCE_GATE_MIN_SCORE=0.5479230900720222
+Set the Qdrant connection settings in the template to match your reachable instance. Refer to app/core/config.py and app/api/config.py for the supported configuration fields and defaults.
 
-### Retrieval architecture
+The relevance threshold above is from a limited calibration experiment on the evaluated corpus and embedding model. Recalibrate it when changing the corpus or embedding model. To test an uncalibrated corpus, disable the gate explicitly until a suitable threshold is available.
+4. Prepare the documentation corpus
+The backend validates the Qdrant collection at startup and requires a non-empty corpus. The benchmarked collection is technical_documentation_v2, containing 744 chunks.
 
-```text
-User Query
-    |
-    +-- Semantic Retrieval (Qdrant)
-    |
-    +-- BM25 Retrieval
-    |
-    v
-Weighted Reciprocal Rank Fusion
-    |
-    v
-Top 10 Hybrid Candidates
-    |
-    v
-Optional Cross-Encoder Reranking
-    |
-    v
-Final Top 5 Documents
-```
+A fresh Qdrant installation will not automatically contain these documents. Use the repository's ingestion utilities to load the official documentation, split it into chunks, embed it using the configured model, and index it in the selected Qdrant collection before starting the API.
 
-### Reranking features
+To locate the ingestion entry points in the current checkout:
+Get-ChildItem scripts -Filter "*ingest*.py" | Select-Object Name
+Get-ChildItem scripts -Filter "*index*.py" | Select-Object Name
+Inspect the corresponding script's options before running an ingestion or indexing job. Do not overwrite an existing evaluation collection unintentionally. The ingestion command and native Qdrant provisioning procedure should be verified against the current checkout before treating this guide as a complete clean-machine deployment recipe.
 
-- Joint query-document relevance scoring
-- Configurable CPU inference batch size
-- Raw cross-encoder relevance logits
-- Deterministic ranking
-- Token-length and truncation diagnostics
-- Defensive copying of candidate documents
-- Configurable failure handling
-- Candidate-set consistency validation
-- Query-level ranking diagnostics
-
-### Performance optimization
-
-CPU-based cross-encoder inference was benchmarked using batch sizes 1, 2, 4 and 8.
-
-| Batch size | Mean reranking latency | P95 latency |
-|---|---:|---:|
-| 1 | 2415.660 ms | 5579.942 ms |
-| 2 | 1593.815 ms | 2719.462 ms |
-| 4 | 1185.146 ms | 1345.009 ms |
-| 8 | 1109.893 ms | 1162.810 ms |
-
-Batch size 8 reduced observed mean reranking latency by approximately 54.05% compared with batch size 1 while preserving ranking consistency in the tested workload.
-
-### Preliminary comparative evaluation
-
-The evaluation corpus contains 744 Python and FastAPI documentation chunks.
-
-| Method | Precision@5 | Recall@5 | MRR@5 | nDCG@5 | Mean latency |
-|---|---:|---:|---:|---:|---:|
-| Semantic | 0.5600 | 0.5505 | 0.6000 | 0.5790 | 30.106 ms |
-| BM25 | 0.6400 | 0.4909 | 1.0000 | 0.6915 | 7.338 ms |
-| Hybrid | 0.4800 | 0.4172 | 0.9000 | 0.6015 | 40.001 ms |
-| Reranked | 0.4400 | 0.3949 | 0.6500 | 0.5076 | 1226.265 ms |
-
-Latency was measured at retrieval depth 10 across 25 queries.
-
-### Engineering findings
-
-Cross-encoder reranking preserved the complete hybrid candidate set for all 25 evaluation queries. However, preliminary evaluation showed a 15.62% reduction in nDCG@5 and approximately 30.66 times higher mean retrieval latency compared with hybrid retrieval.
-
-Reranking is therefore retained as an optional component and disabled by default pending further evaluation.
-
-### Evaluation limitations
-
-- Only five of twenty answerable queries were eligible for ranking evaluation.
-- Human relevance annotation progress was 15.18%.
-- Unjudged documents receive zero gain under the preliminary evaluation policy.
-- Recall is measured against known relevant documents in the annotated candidate pool.
-- Results are not final production-quality measurements.
-- Further evaluation is required before selecting a permanent retrieval strategy.
-
-### Benchmark commands
-
-Run a preliminary comparative benchmark:
-
-```powershell
-python -m scripts.run_reranking_benchmark --k 1 3 5 10 --allow-partial
-```
-
-Analyze benchmark results:
-
-```powershell
-python -m scripts.analyze_reranking_benchmark --k 5
-```
-
-Export a preliminary baseline:
-
-```powershell
-python -m scripts.export_reranking_baseline --allow-preliminary
-```
-
-Run a strict benchmark after completing relevance annotations:
-
-```powershell
-python -m scripts.run_reranking_benchmark --k 1 3 5 10
-```
-
-Export the completed baseline:
-
-```powershell
-python -m scripts.export_reranking_baseline
-```
-## Context Engineering and Prompt Construction
-
-The Technical Documentation Assistant implements a modular context engineering layer that transforms retrieved documentation into structured, token-budgeted, LLM-ready messages.
-
-### Features
-
-- Document validation and exact duplicate detection using SHA-256 hashing.
-- Near-duplicate detection using shingle-based Jaccard similarity.
-- Code-aware near-duplicate filtering.
-- Rank-preserving document selection.
-- Configurable document and token limits.
-- Token estimation using the `o200k_harmony` tokenizer.
-- Dynamic context budgeting with output token reservation and safety margins.
-- Request-local citation identifiers and source mapping.
-- Structured JSON documentation serialization.
-- Grounded system prompts with insufficient-evidence instructions.
-- Separation of application instructions from untrusted retrieved content.
-- Bounded context-budget correction retries.
-- Dependency-injected retrieval-to-prompt orchestration.
-- Document accounting and component-level latency diagnostics.
-
-### Context Engineering Architecture
-
-```mermaid
-flowchart TD
-    A[User Query] --> B[Input Validation]
-    B --> C[Semantic Retrieval]
-    B --> D[BM25 Retrieval]
-    C --> E[Reciprocal Rank Fusion]
-    D --> E
-    E --> F[Document Filtering]
-    F --> G[Token-Aware Context Selection]
-    G --> H[Citation Assignment]
-    H --> I[Prompt Construction]
-    I --> J[Final Token Budget Validation]
-    J --> K[LLM-Ready Messages]
-```
-
-### Default Configuration
-
-| Parameter | Value |
-|---|---|
-| Retrieval depth | 10 |
-| Maximum retrieval depth | 50 |
-| Maximum context documents | 5 |
-| Maximum context tokens | 2000 |
-| Near-duplicate similarity threshold | 0.90 |
-| Application context window | 8192 |
-| Reserved output tokens | 1024 |
-| Token safety margin | 256 |
-| Tokenizer | o200k_harmony |
-| Default reranking | Disabled |
-
-### Testing
-
-Run context engineering unit tests:
-
-```bash
-python -m pytest tests/test_context_models.py tests/test_document_filter.py tests/test_token_counter.py tests/test_context_builder.py tests/test_prompt_builder.py tests/test_context_pipeline.py -q
-```
-
-Measure context engineering coverage:
-
-```bash
-python -m pytest tests/test_context_models.py tests/test_document_filter.py tests/test_token_counter.py tests/test_context_builder.py tests/test_prompt_builder.py tests/test_context_pipeline.py --cov=app.context --cov-report=term-missing
-```
-
-Execute real retrieval-to-prompt integration testing:
-
-```bash
-python -m scripts.test_context_pipeline
-```
-
-The integration tests validate document accounting, citation mapping, token budgets, retrieval depth, empty retrieval handling, request validation and corpus integrity.
-
-### Design Decisions and Limitations
-
-- The application retrieves more candidates than it includes in the final prompt to accommodate filtering and token-budget constraints.
-- Cross-encoder reranking is disabled by default based on preliminary retrieval quality and latency measurements. Complete human relevance annotations are required before making a final decision.
-- Token counts are local estimates and may differ from provider-reported usage.
-- JSON serialization and message separation reduce structural ambiguity but do not guarantee prompt injection resistance.
-- Nonempty context does not guarantee relevant or sufficient evidence.
-- Structural integration tests do not establish answer faithfulness or citation correctness.
-- LLM generation and post-generation citation validation are implemented in the next development milestone.
-
-## REST API
-
-The Technical Documentation Assistant exposes its RAG pipeline through a versioned FastAPI REST API.
-
-### Backend Features
-
-- FastAPI application factory pattern
-- Application lifespan management
-- Shared RAG service initialization
-- Dedicated RAG worker thread
-- Dependency injection
-- Pydantic request and response validation
-- Grounded answer generation with Groq
-- Citation validation and automatic repair
-- Token usage and latency diagnostics
-- Graceful resource cleanup
-- Swagger and ReDoc documentation
-
-### Start the API Server
-
-```bash
+The runtime service builds the BM25 index from the existing Qdrant corpus during initialization.
+5. Start the backend
+From the repository root, with the virtual environment activated:
+$env:API_DEFAULT_TOP_K="20"
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
-```
+Wait for application startup to complete.
+Service	Local URL
+Swagger UI	http://127.0.0.1:8000/docs
+ReDoc	http://127.0.0.1:8000/redoc
+Health check	http://127.0.0.1:8000/health
+Readiness check	http://127.0.0.1:8000/ready
+Invoke-RestMethod http://127.0.0.1:8000/ready
+The evaluated local deployment uses one Uvicorn process and one managed RAG worker to limit model duplication and memory usage.
+6. Start the Streamlit interface
+In a second PowerShell terminal, navigate to the same repository and activate the virtual environment:
+.\.venv\Scripts\Activate.ps1
+python -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501
+Open http://127.0.0.1:8501.
 
-### Available Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | / | Application information |
-| GET | /health | Application liveness |
-| GET | /ready | RAG service readiness |
-| POST | /api/v1/query | Generate a documentation-based answer |
-| GET | /docs | Interactive Swagger documentation |
-| GET | /redoc | API reference |
-| GET | /openapi.json | OpenAPI specification |
-
-### Example Request
-
-POST /api/v1/query
-
-```json
+The interface supports asking technical questions, viewing cited documentation, inspecting request diagnostics and cache status, and configuring retrieval depth.
+API reference
+Method	Endpoint	Purpose
+GET	/	Application identification and documentation link
+GET	/health	Liveness check
+GET	/ready	RAG service readiness
+POST	/api/v1/query	Answer a documentation question
+GET	/metrics	Prometheus metrics
+GET	/docs	Interactive OpenAPI documentation
+GET	/redoc	Alternative API documentation
+GET	/openapi.json	OpenAPI schema
+Query request
 {
-    "query": "How do you handle exceptions in Python?",
-    "top_k": 5,
-    "source": null
+  "query": "How does FastAPI validate integer path parameters?",
+  "top_k": 20
 }
-```
+PowerShell example for the local development configuration (authentication disabled):
+$body=@{
+    query="How does FastAPI validate integer path parameters?"
+    top_k=20
+} | ConvertTo-Json
+$response=Invoke-RestMethod -Uri http://127.0.0.1:8000/api/v1/query -Method Post -ContentType "application/json" -Body $body
+$response | ConvertTo-Json -Depth 10
+The query request also supports an optional source filter. Omitting top_k uses the backend default.
 
-### Request Parameters
+The response includes an answer status (answered or insufficient_evidence), answer text, citations, diagnostics and response metadata. Consult Swagger UI for the exact schema in the current version.
+Example questions
+Question	Expected behavior
+How do you create a list comprehension in Python?	Grounded explanation with Python documentation citations
+What is the purpose of the init method?	Grounded Python explanation
+How does FastAPI validate integer path parameters?	Explanation with relevant FastAPI citations
+How do you return an HTTP 404 error in FastAPI?	Relevant FastAPI example
+How do you configure routes in Ruby on Rails?	Insufficient evidence
+How do I cook chicken biryani?	Insufficient evidence
+Responses are model-generated and may vary. A source citation ID must correspond to supplied evidence; its presence alone does not prove factual correctness or entailment.
+HTTP errors and diagnostics
+- 401: Missing or invalid credentials when authentication is enabled.
+- 422: Invalid request or operational limit violation.
+- 429: Rate limit exceeded.
+- 502: Answer generation failure.
+- 503: RAG service unavailable.
+- 500: Unexpected server error.
+Query responses expose cache status in X-Cache when applicable, with request identification and processing-time headers for troubleshooting.
+Configuration, caching and security
+The evaluated retrieval candidate depth is 20. Context construction selects a smaller evidence set (configured maximum of five documents and a 2,000-token context budget in the evaluated settings). These values are tunable.
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| query | string | Technical question, maximum 4000 characters after trimming |
-| top_k | integer or null | Retrieval depth between 1 and 50 |
-| source | string or null | Optional exact document source filter |
+The TTL cache stores eligible answers for matching query parameters. Changing the effective retrieval depth or source filter can produce a different cache key. Cache hits bypass generation for the current request; historical generation metadata may still describe the original response.
 
-If top_k is omitted, the configured retrieval pipeline default is used.
+To enable optional API authentication and rate limiting for a trusted local setup, configure these environment variables in the backend process:
+$env:RAG_API_ACCESS_KEY=(python -c "import secrets; print(secrets.token_urlsafe(32))")
+$env:RAG_API_AUTH_REQUIRED="true"
+$env:RAG_API_RATE_LIMIT="10"
+$env:RAG_API_RATE_WINDOW_SECONDS="60"
+Restart the backend to apply changes. Set the same access key in the Streamlit process environment or trusted API client; do not print it, log it, or commit it. Clients send an Authorization: Bearer <key> header to protected query endpoints.
 
-### Response
+Additional controls include request-size and input validation, separation of untrusted questions/documents from system instructions, citation ID validation, and bounded token budgets.
 
-The API returns:
+These are defense-in-depth measures, not a guarantee against prompt injection or hallucinations. For any future public deployment, use HTTPS, restrict monitoring endpoints, enforce authentication and appropriate rate limits, manage secrets securely, and review abuse controls. The local shared-key and in-process rate limiting design is not a multi-tenant or distributed authorization system.
+Benchmark results
+Answer evaluation
+The end-to-end answer evaluation used 12 questions: eight answerable Python/FastAPI queries and four out-of-domain queries.
+Metric	Top-k 5	Top-k 20
+Correct answer/abstention status	11/12 (91.67%)	12/12 (100%)
+In-scope answer rate	7/8 (87.5%)	8/8 (100%)
+Out-of-scope abstention	4/4 (100%)	4/4 (100%)
+Out-of-scope LLM avoidance	4/4 (100%)	4/4 (100%)
+Mean end-to-end latency	6,805.54 ms	5,220.08 ms
+Reported total tokens	18,986	16,702
+At top-k 5, the integer path-parameter question abstained despite being in scope. Increasing retrieval depth to 20 recovered supporting evidence in the subsequent run. This motivated the evaluated default candidate depth of 20.
 
-- Generated answer
-- Answer status
-- Citation metadata
-- Retrieval diagnostics
-- Context token count
-- LLM token usage
-- Citation repair statistics
-- End-to-end RAG latency
-
-### HTTP Status Codes
-
-| Status | Description |
-|--------|-------------|
-| 200 | Query processed successfully |
-| 405 | Unsupported HTTP method |
-| 422 | Request validation failure |
-| 500 | Unexpected internal error |
-| 502 | Answer generation failure |
-| 503 | RAG service unavailable |
-
-### API Testing
-
-Run automated unit tests:
-
-```bash
-python -m pytest tests/test_api_application.py tests/test_api_lifecycle.py tests/test_api_schemas.py tests/test_api_query.py -v
-```
-
-With the API server running, execute integration testing:
-
-```bash
-python -m scripts.test_api_integration --all
-```
-
-### Integration Benchmark
-
-| Metric | Observed result |
-|--------|-----------------|
-| Query test cases | 9 |
-| Passed cases | 9 |
-| Answerable queries answered | 6/6 |
-| Out-of-domain queries abstained | 2/2 |
-| Empty-context abstention | 1/1 |
-| Invalid requests rejected | 10/10 |
-| Mean HTTP latency | 12,822.024 ms |
-| Mean LLM latency for API-invoking queries | 14,335.997 ms |
-| Total token usage | 21,971 |
-| Successful citation repairs | 2/2 |
-| Empty-context token usage | 0 |
-
-These results describe a limited integration smoke benchmark.
-They do not establish general answer faithfulness, retrieval
-quality, concurrent throughput or production load capacity.
-
-### Known Limitations
-
-- Retrieval may select irrelevant documentation for out-of-domain questions.
-- LLM generation is currently the dominant latency component.
-- RAG execution is serialized using one dedicated worker.
-- Citation validation confirms reference consistency, not factual entailment.
-- Retrieval quality evaluation requires completion of the human annotation dataset.
-- The local API is intended for development and is not yet protected by production authentication or rate limiting.
-
-## FastAPI Backend
-
-The Technical Documentation Assistant exposes a Retrieval-Augmented
-Generation API for Python and FastAPI documentation.
-
-### API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | / | Application information |
-| GET | /health | Application health check |
-| GET | /ready | RAG service readiness check |
-| POST | /api/v1/query | Generate a grounded documentation answer |
-| GET | /docs | Swagger API documentation |
-| GET | /redoc | ReDoc API documentation |
-| GET | /openapi.json | OpenAPI specification |
-
-### API Features
-
-- Application lifespan management
-- Shared RAG service initialization
-- Dependency injection
-- Strict Pydantic request validation
-- Configurable operational limits
-- Advanced character validation
-- Request ID middleware
-- Request processing time middleware
-- Response metadata
-- UTC response timestamps
-- Retrieval and generation diagnostics
-- Citation validation and repair
-- Insufficient-evidence responses
-
-### API Configuration
-
-API operational settings are maintained in `.env.api`.
-
-| Variable | Default |
-|----------|---------|
-| API_MAX_QUERY_CHARS | 4000 |
-| API_MAX_TOP_K | 50 |
-| API_DEFAULT_TOP_K | 10 |
-| API_MAX_SOURCE_CHARS | 2048 |
-
-A configuration template is available in `.env.api.example`.
-
-### Start the API
-
-```bash
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
-```
-
-Swagger documentation:
-
-http://127.0.0.1:8000/docs
-
-### Example Query
-
-```json
-{
-    "query": "How do Python functions work?",
-    "top_k": 5
-}
-```
-
-### Response Headers
-
-| Header | Description |
-|--------|-------------|
-| X-Request-ID | Unique request identifier |
-| X-Process-Time-MS | Server processing time until response start |
-
-### Response Metadata
-
-Successful query responses contain metadata including:
-
-- Request ID
-- API version
-- UTC metadata generation timestamp
-
-The request ID in the response body matches the request ID header,
-allowing API responses to be correlated with server logs.
-
-### Automated Testing
-
-Run the complete regression suite:
-
-```bash
+These are single evaluation runs on a small dataset; the answer-status result is not a claim of 100% answer correctness. The top-k 20 run had no human content review at the time of reporting. Provider latency, model output, and repair attempts can vary. Retrieval ranking experiments using incomplete annotations are preliminary, and no blanket claim is made that hybrid search or reranking always improves quality.
+Relevance gate calibration
+The semantic relevance gate was calibrated on 15 labelled questions and evaluated on a separate 12-question validation set (six in scope and six out of scope). The trial threshold was approximately 0.547923; all 12 held-out validation statuses were classified correctly in that experiment. This small validation set does not establish generalized performance on unseen domains.
+API performance
+The following results were measured on localhost with CPU inference, one Uvicorn worker, one managed RAG worker, retrieval top-k 20, and temporarily disabled rate limiting.
+Scenario	Concurrency	Throughput (RPS)	Mean (ms)	P95 (ms)
+Initial cold-cache answer	1	0.85	1,179.89	1,179.89
+Cached answer	1	102.66	9.61	14.32
+Cached answer	4	194.70	20.15	24.04
+Cached answer	8	156.65	49.13	65.37
+Out-of-domain	1	22.53	44.23	56.83
+Out-of-domain	4	21.65	182.86	327.86
+Out-of-domain	8	23.00	337.47	595.44
+- 601/601 measured requests succeeded, plus one separate successful cache verification request.
+- All 300 cached-scenario requests were cache hits.
+- All 300 out-of-domain requests returned the expected insufficient-evidence status.
+- Peak measured cached throughput was 194.70 RPS at concurrency four.
+- Comparing the single cold-cache request with mean cached latency at concurrency one gives approximately 122.74× speedup and 99.19% latency reduction.
+Methodology and limitations: The benchmark used a repeated answerable question and a repeated out-of-domain question, 100 requests per concurrent scenario, and one initial cold-cache measurement. It does not establish sustained production capacity, full concurrent uncached LLM throughput, or universal cache savings. The out-of-domain load benchmark checked answer status rather than independently counting provider requests. Rate limiting was disabled only for controlled localhost benchmarking.
+Testing and continuous integration
+Automated tests
 python -m pytest tests/ -q
-```
+Verified local test run: 2,258 passed, with 94% statement coverage across the reported backend and frontend modules. Coverage indicates exercised statements, not exhaustive behavioral correctness; Streamlit UI execution and some startup paths remain coverage gaps.
+Generate test and coverage reports
+New-Item -ItemType Directory -Force -Path artifacts
+python -m pytest tests/ -q --cov=app --cov=frontend --cov-report=term-missing --cov-report=xml:artifacts/coverage.xml --cov-report=html:artifacts/coverage_html --junitxml=artifacts/test-results.xml
+Start-Process artifacts/coverage_html/index.html
+GitHub Actions
+The workflow in .github/workflows/ci.yml runs on pushes and pull requests targeting main, and supports manual execution. It:
+1. Checks out the repository and configures Python 3.11 on a Linux runner.
+2. Installs the backend, frontend and development dependencies with pip caching.
+3. Checks dependency compatibility and Python syntax.
+4. Executes regression tests with coverage.
+5. Uploads JUnit, XML and HTML coverage artifacts.
+CI uses a non-secret placeholder Groq key for isolated unit tests instead of production credentials. Live integration and load-testing scripts are executed separately when a real service is available. The CI pipeline validates changes; automated production deployment is not configured.
 
-Run API coverage:
+View workflow runs
+Integration and evaluation commands
+After configuring the Qdrant corpus and the required runtime dependencies:
+python -m scripts.test_hybrid_retrieval
+python -m scripts.test_rag_service --query "How do Python functions work?"
+python -m scripts.calibrate_relevance_gate
+python -m scripts.run_answer_evaluation --top-k 20
+Live LLM generation may consume API quota. Evaluation operations that write candidate pools or human annotations should be treated as dataset-management operations, not automatic parts of application startup.
 
-```bash
-python -m pytest tests/ --cov=app.api --cov-report=term-missing
-```
+For retrieval comparisons while annotations remain incomplete:
+python -m scripts.run_comparative_benchmark --k 1 3 5 10 --allow-partial
+python -m scripts.run_reranking_benchmark --k 1 3 5 10 --allow-partial
+Reports from partial annotation runs are preliminary. Complete and validate judgments before drawing final retrieval-quality conclusions.
 
-### Integration Testing
+To reproduce the API load benchmark, start a fresh backend with caching enabled, use a controlled localhost configuration with rate limiting temporarily disabled, then run:
+python -m scripts.benchmark_api_load --concurrency 1 4 8 --requests 100 --top-k 20
+Restore normal rate limiting afterward. Generated reports are written to data/processed/reports/.
+Troubleshooting
+Problem	Suggested check
+Backend does not become ready	Check Qdrant connectivity, collection name, vector dimensions and point count.
+Relevance gate requires calibration	Supply a calibrated threshold or disable the gate during uncalibrated testing.
+Groq key validation fails	Configure a valid key for live inference; use isolated dummy credentials only for mocked tests.
+CI reports missing modules	Check all three requirements files; declare dependencies instead of relying on packages installed manually.
+API returns 401	Verify authentication configuration and the access key provided by the client.
+API returns 429	Wait for the rate-limit window or adjust the controlled test configuration.
+Answer is insufficient despite being in scope	Inspect the retrieved chunks, context budget, ranking and relevance gate; compare retrieval depths.
+Repeated query is a MISS	Verify the cache settings, TTL, effective top-k, source filter and answer eligibility.
+Documentation sources
+- Python 3.11 tutorial
+- FastAPI tutorial
+The corpus is based on official technical documentation. Source URLs are retained with retrieved chunks so users can inspect the original evidence. Respect source licensing and attribution when redistributing documentation or derived corpora.
+Roadmap
+- [x] Documentation ingestion, embeddings and Qdrant integration
+- [x] Semantic search, custom BM25, RRF and hybrid retrieval
+- [x] Optional neural reranking and retrieval evaluation
+- [x] Token-aware context construction and grounded answer generation
+- [x] Citation validation and bounded repair
+- [x] FastAPI API, relevance gate, caching and observability
+- [x] Streamlit user interface
+- [x] Authentication, rate limits and prompt hardening
+- [x] Answer evaluation and concurrent API performance benchmarking
+- [x] GitHub Actions continuous integration
+- [ ] Verify clean-machine native deployment and finalize operational documentation
+- [ ] Expand judged retrieval and human-reviewed answer datasets
+- [ ] Add sustained mixed-workload and uncached generation benchmarks
+- [ ] Optional Docker packaging and distributed caching when needed
+Author
+Vikas Annamareddy
 
-With the API server running and Qdrant and Groq configured:
+GitHub profile · Project repository
 
-```bash
-python -m scripts.test_api_integration --all
-```
-
-### Current Limitations
-
-- Retrieval quality evaluation requires completion of relevance annotations.
-- Citation ID validation alone does not establish answer faithfulness.
-- Out-of-domain detection requires further calibration.
-- Authentication, rate limiting and deployment hardening remain planned.
-
-## Observability and Monitoring
-
-The application implements structured JSON logging, request
-correlation and Prometheus-compatible monitoring.
-
-### Monitoring Features
-
-- Unique request ID tracking
-- Context propagation across worker threads
-- HTTP request counts and response status metrics
-- HTTP processing latency histograms
-- Cache hit and miss counters
-- RAG pipeline execution counters
-- Semantic relevance gate decisions
-- Retrieval and LLM latency histograms
-- Reported LLM generation attempts and token consumption
-- Answered and insufficient-evidence response counters
-
-### Metrics Endpoint
-
-GET /metrics
-
-Access metrics locally at:
-
-http://127.0.0.1:8000/metrics
-
-### Testing
-
-```bash
-python -m pytest tests/test_observability.py -v
-```
-
-### Limitations
-
-- Metrics are maintained per application process.
-- Metrics reset when the process restarts.
-- Cached responses do not contribute additional token usage.
-- Failed provider requests may have unreported token usage.
-- Persistent Prometheus and Grafana infrastructure is not yet deployed.
-- The metrics endpoint should remain private.
+Built as an end-to-end AI engineering portfolio project focused on retrieval quality, grounded generation, testing, performance, and operational reliability.
