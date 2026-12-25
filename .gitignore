@@ -50,3 +50,12 @@ data/evaluation/*.tmp
 data/processed/reports/
 
 .env.api
+
+# Test and coverage artifacts
+artifacts/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.pytest_cache/
+test-results.xml
