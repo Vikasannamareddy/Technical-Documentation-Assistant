@@ -20,6 +20,7 @@ jobs:
     env:
       PYTHONUNBUFFERED: "1"
       PYTHONUTF8: "1"
+      GROQ_API_KEY: "ci-test-key-not-a-real-secret"
       RAG_API_AUTH_REQUIRED: "false"
       RAG_API_RATE_LIMIT: "0"
     steps:
